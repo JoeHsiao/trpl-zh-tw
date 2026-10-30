@@ -72,7 +72,7 @@ Rust 的記憶體安全性保證使其難以意外地製造永遠也不會被清
 {{#rustdoc_include ../listings/ch15-smart-pointers/listing-15-27/src/main.rs:here}}
 ```
 
-我們希望 `Node` 能擁有它的子節點，同時也希望能與變數共享這種所有權，以便能夠直接訪問樹中的每個 `Node`。為此，我們將 `Vec<T>` 中元素的型別定義為 `Rc<Node>`。我們還希望能夠修改某個節點的子節點，因此把 `children` 中的 `Vec<Rc<Node>>` 包裝進了 `RefCell<T>`。
+我們希望 `Node` 能擁有它的子節點，同時也希望能與變數共享這種所有權，以便能夠直接訪問樹中的每個 `Node`。為此，我們將 `Vec<T>` 中元素的型別定義為 `Rc<Node>`。我們還希望能夠修改哪些節點是另一個節點的子節點，因此把 `children` 中的 `Vec<Rc<Node>>` 包裝進了 `RefCell<T>`。
 
 接下來，使用此結構體定義來建立一個叫做 `leaf` 的帶有值 `3` 且沒有子節點的 `Node` 例項，和另一個帶有值 5 並以 `leaf` 作為子節點的例項 `branch`，如示例 15-27 所示：
 
