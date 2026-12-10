@@ -8,7 +8,7 @@
 
 在示例 12-6 中，我們增加了一些程式碼獲取一個 `String` 型別的 slice 並建立一個 `Config` 結構體的例項，它們索引 slice 中的值並克隆這些值以便 `Config` 結構體可以擁有這些值。在示例 13-17 中重現了第十二章結尾示例 12-23 中 `Config::build` 函式的實現：
 
-<span class="filename">檔名：src/lib.rs</span>
+<span class="filename">檔名：src/main.rs</span>
 
 ```rust,ignore
 {{#rustdoc_include ../listings/ch13-functional-features/listing-12-23-reproduced/src/main.rs:ch13}}
@@ -46,9 +46,9 @@
 
 `env::args` 函式返回一個迭代器！不同於將迭代器的值收集到一個 vector 中接著傳遞一個 slice 給 `Config::build`，現在我們直接將 `env::args` 返回的迭代器的所有權傳遞給 `Config::build`。
 
-接下來需要更新 `Config::build` 的定義。在 I/O 專案的 *src/lib.rs* 中，將 `Config::build` 的簽名改為如示例 13-19 所示。這仍然不能編譯因為我們還需更新函式體。
+接下來需要更新 `Config::build` 的定義。在 I/O 專案的 *src/main.rs* 中，將 `Config::build` 的簽名改為如示例 13-19 所示。這仍然不能編譯因為我們還需更新函式體。
 
-<span class="filename">檔名：src/lib.rs</span>
+<span class="filename">檔名：src/main.rs</span>
 
 ```rust,ignore,does_not_compile
 {{#rustdoc_include ../listings/ch13-functional-features/listing-13-19/src/main.rs:here}}
@@ -68,7 +68,7 @@
 
 接下來，我們將修改 `Config::build` 的函式體。因為 `args` 實現了 `Iterator` trait，因此我們知道可以對其呼叫 `next` 方法！示例 13-20 更新了示例 12-23 中的程式碼，以使用 `next` 方法：
 
-<span class="filename">檔名：src/lib.rs</span>
+<span class="filename">檔名：src/main.rs</span>
 
 ```rust,ignore,noplayground
 {{#rustdoc_include ../listings/ch13-functional-features/listing-13-20/src/main.rs:here}}
