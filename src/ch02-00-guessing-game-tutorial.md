@@ -47,17 +47,13 @@ $ cd guessing_game
 
 猜數字程式的第一部分請求和處理使用者輸入，並檢查輸入是否符合預期的格式。首先，我們會允許玩家輸入一個猜測。在 _src/main.rs_ 中輸入示例 2-1 中的程式碼。
 
-<figure class="listing">
-
-<span class="file-name">檔名：src/main.rs</span>
+<Listing number="2-1" file-name="src/main.rs" caption="獲取使用者猜測並列印的程式碼">
 
 ```rust,ignore
 {{#rustdoc_include ../listings/ch02-guessing-game-tutorial/listing-02-01/src/main.rs:all}}
 ```
 
-<figcaption>示例 2-1：獲取使用者猜測並列印的程式碼</figcaption>
-
-</figure>
+</Listing>
 
 這些程式碼包含很多資訊，我們一行一行地講解。為了獲取使用者輸入並將結果列印為輸出，我們需要把輸入/輸出庫 `io` 引入當前作用域。`io` 庫來自標準庫，也被稱為 `std`：
 
@@ -224,7 +220,7 @@ Cargo 認為這些版本與 `0.10.1` 的公開 API 相容，因此這樣的版�
 
 現在，不修改任何程式碼，構建專案，如示例 2-2 所示。
 
-<figure class="listing">
+<Listing number="2-2" caption="將 rand crate 新增為依賴之後執行 `cargo build` 的輸出">
 
 ```console
 $ cargo build
@@ -244,9 +240,7 @@ $ cargo build
     Finished `dev` profile [unoptimized + debuginfo] target(s) in 2.03s
 ```
 
-<figcaption>示例 2-2：將 rand crate 新增為依賴之後執行 `cargo build` 的輸出</figcaption>
-
-</figure>
+</Listing>
 
 可能會出現不同的版本號（多虧了語義化版本，它們與程式碼是相容的！），並且顯示的行數可能會有所不同（取決於作業系統），行的順序也可能會不同。
 
@@ -300,17 +294,13 @@ rand = "0.999.0"
 
 讓我們開始使用 `rand` 來生成一個要猜測的數字。下一步是更新 *src/main.rs*，如示例 2-3 所示。
 
-<figure class="listing">
-
-<span class="file-name">檔名：src/main.rs</span>
+<Listing number="2-3" file-name="src/main.rs" caption="新增生成隨機數的程式碼">
 
 ```rust,ignore
 {{#rustdoc_include ../listings/ch02-guessing-game-tutorial/listing-02-03/src/main.rs:all}}
 ```
 
-<figcaption>示例 2-3：新增生成隨機數的程式碼</figcaption>
-
-</figure>
+</Listing>
 
 首先，我們新增了一行 `use rand::prelude::*;`。`prelude` 模組包含 `rand` crate 中最常用的部分，`use` 將這些項引入程式的作用域。
 
@@ -349,17 +339,13 @@ You guessed: 5
 
 現在有了使用者輸入和一個隨機數，我們可以比較它們。這個步驟如示例 2-4 所示。注意這段程式碼還不能透過編譯，我們稍後會解釋。
 
-<figure class="listing">
-
-<span class="file-name">檔名：src/main.rs</span>
+<Listing number="2-4" file-name="src/main.rs" caption="處理比較兩個數字可能的返回值">
 
 ```rust,ignore,does_not_compile
 {{#rustdoc_include ../listings/ch02-guessing-game-tutorial/listing-02-04/src/main.rs:here}}
 ```
 
-<figcaption>示例 2-4：處理比較兩個數字可能的返回值</figcaption>
-
-</figure>
+</Listing>
 
 首先，我們增加了另一條 `use` 宣告，把標準庫中的 `std::cmp::Ordering` 型別引入作用域。`Ordering` 也是一個列舉，它的成員分別是 `Less`、`Greater` 和 `Equal`。這正是比較兩個值時可能出現的三種結果。
 
@@ -481,17 +467,13 @@ note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
 
 為了進一步改進遊戲體驗，我們不希望程式在使用者輸入非數字時崩潰；相反，我們希望它忽略這些輸入，讓使用者繼續猜。我們可以透過修改將 `guess` 從 `String` 轉換為 `u32` 的那行程式碼來做到這一點，如示例 2-5 所示：
 
-<figure class="listing">
-
-<span class="file-name">檔名：src/main.rs</span>
+<Listing number="2-5" file-name="src/main.rs" caption="忽略非數字的猜測並重新請求數字而不是讓程式崩潰">
 
 ```rust,ignore
 {{#rustdoc_include ../listings/ch02-guessing-game-tutorial/listing-02-05/src/main.rs:here}}
 ```
 
-<figcaption>示例 2-5：忽略非數字的猜測並重新請求數字而不是讓程式崩潰</figcaption>
-
-</figure>
+</Listing>
 
 我們將 `expect` 呼叫換成 `match` 語句，以從遇到錯誤就崩潰轉換為處理錯誤。須知 `parse` 返回的是一個 `Result` 型別，而 `Result` 是一個擁有 `Ok` 和 `Err` 成員的列舉。這裡使用的 `match` 表示式，和我們之前處理 `cmp` 方法返回的 `Ordering` 時用的是同一種方式。
 
@@ -526,17 +508,13 @@ You win!
 
 太棒了！再做最後一個小改動，猜數字遊戲就完成了：別忘了程式現在仍然會打印出秘密數字。測試時這很方便，但正式釋出時會破壞遊戲體驗。把輸出秘密數字的 `println!` 刪掉吧。示例 2-6 展示了最終程式碼：
 
-<figure class="listing">
-
-<span class="file-name">檔名：src/main.rs</span>
+<Listing number="2-6" file-name="src/main.rs" caption="猜數字遊戲的完整程式碼">
 
 ```rust,ignore
 {{#rustdoc_include ../listings/ch02-guessing-game-tutorial/listing-02-06/src/main.rs}}
 ```
 
-<figcaption>示例 2-6：猜數字遊戲的完整程式碼</figcaption>
-
-</figure>
+</Listing>
 
 到這裡，你已經成功構建出了猜數字遊戲。恭喜！
 

@@ -8,6 +8,8 @@
 
 在某種程度上，任何程式語言中的通道都類似於單所有權，因為一旦將一個值傳送到通道中，將無法再使用這個值。共享記憶體類似於多所有權：多個執行緒可以同時訪問相同的記憶體位置。在 15 章中，我們介紹了智慧指標可以實現多所有權，然而這會增加額外的複雜性，因為需要管理多個所有者。Rust 的型別系統和所有權規則在正確管理這些問題上提供了極大的幫助：舉個例子，讓我們來看看互斥器（mutexes），較為常見的共享記憶體併發原語之一。
 
+<a id="using-mutexes-to-allow-access-to-data-from-one-thread-at-a-time"></a>
+
 ### 使用互斥器控制訪問
 
 **互斥器**（_mutex_）是互相排斥（_mutual exclusion_）的縮寫，因為在同一時刻，它只允許一個執行緒訪問資料。為了訪問互斥器中的資料，執行緒首先需要透過獲取互斥器的**鎖**（_lock_）來表明其希望訪問資料。鎖是一個數據結構，作為互斥器的一部分，它記錄誰有資料的專屬訪問權。因此我們講，互斥器透過鎖系統**保護**（_guarding_）其資料。
@@ -25,13 +27,13 @@
 
 我們先從在單執行緒環境中使用互斥器開始，作為展示其用法的一個例子，如示例 16-12 所示：
 
-<span class="filename">檔名：src/main.rs</span>
+<Listing number="16-12" file-name="src/main.rs" caption="出於簡單的考慮，在一個單執行緒上下文中探索 `Mutex<T>` 的 API">
 
 ```rust
 {{#rustdoc_include ../listings/ch16-fearless-concurrency/listing-16-12/src/main.rs}}
 ```
 
-<span class="caption">示例 16-12: 出於簡單的考慮，在一個單執行緒上下文中探索 `Mutex<T>` 的 API</span>
+</Listing>
 
 像很多型別一樣，我們使用關聯函式 `new` 來建立一個 `Mutex<T>`。使用 `lock` 方法來獲取鎖，從而可以訪問互斥器中的資料。這個呼叫會阻塞當前執行緒，直到我們擁有鎖為止。
 
@@ -43,17 +45,19 @@
 
 釋放鎖之後，我們可以打印出互斥器內部的 `i32` 值，並發現我們剛剛已經將其值改為 6。
 
+<a id="sharing-a-mutext-between-multiple-threads"></a>
+
 #### 給 `Mutex<T>` 共享訪問
 
 現在讓我們嘗試使用 `Mutex<T>` 在多個執行緒間共享同一個值。我們將啟動 10 個執行緒，並在各個執行緒中對同一個計數器值加 1，這樣計數器將從 0 累加到 10。示例 16-13 中的例子會出現編譯錯誤，而我們將透過這些錯誤來學習如何使用 `Mutex<T>`，以及 Rust 又是如何幫助我們正確使用它的。
 
-<span class="filename">檔名：src/main.rs</span>
+<Listing number="16-13" file-name="src/main.rs" caption="程式啟動了 10 個執行緒，每個執行緒都透過 `Mutex<T>` 來增加計數器的值">
 
 ```rust,ignore,does_not_compile
 {{#rustdoc_include ../listings/ch16-fearless-concurrency/listing-16-13/src/main.rs}}
 ```
 
-<span class="caption">示例 16-13: 程式啟動了 10 個執行緒，每個執行緒都透過 `Mutex<T>` 來增加計數器的值</span>
+</Listing>
 
 這裡建立了一個 `counter` 變數來存放內含 `i32` 的 `Mutex<T>`，類似示例 16-12 那樣。接下來我們遍歷一個整數 range 來建立了 10 個執行緒。我們使用了 `thread::spawn`，併為所有執行緒傳入了相同的閉包：它們每一個都將計數器移動進執行緒，呼叫 `lock` 方法來獲取 `Mutex<T>` 上的鎖，接著將互斥器中的值加一。當一個執行緒結束執行，`num` 會離開閉包作用域並釋放鎖，這樣另一個執行緒就可以獲取它了。
 
@@ -71,13 +75,13 @@
 
 在第 15 章中，我們用智慧指標 `Rc<T>` 來建立引用計數，使得一個值有了多個所有者。讓我們做同樣的事，看看會發生什麼。將示例 16-14 中的 `Mutex<T>` 封裝進 `Rc<T>` 中，並在將所有權移入執行緒之前克隆（clone）`Rc<T>`。
 
-<span class="filename">檔名：src/main.rs</span>
+<Listing number="16-14" file-name="src/main.rs" caption="嘗試使用 `Rc<T>` 來允許多個執行緒擁有 `Mutex<T>`">
 
 ```rust,ignore,does_not_compile
 {{#rustdoc_include ../listings/ch16-fearless-concurrency/listing-16-14/src/main.rs}}
 ```
 
-<span class="caption">示例 16-14: 嘗試使用 `Rc<T>` 來允許多個執行緒擁有 `Mutex<T>`</span>
+</Listing>
 
 再一次編譯並...出現了不同的錯誤！編譯器真是教會了我們很多！
 
@@ -98,13 +102,13 @@
 
 回到之前的例子：`Arc<T>` 和 `Rc<T>` 有著相同的 API，所以我們只需修改程式中的 `use` 行、`new` 呼叫和 `clone` 呼叫。示例 16-15 中的程式碼最終可以編譯並執行。
 
-<span class="filename">檔名：src/main.rs</span>
+<Listing number="16-15" file-name="src/main.rs" caption="使用 `Arc<T>` 包裝一個 `Mutex<T>` 能夠實現在多執行緒之間共享所有權">
 
 ```rust
 {{#rustdoc_include ../listings/ch16-fearless-concurrency/listing-16-15/src/main.rs}}
 ```
 
-<span class="caption">示例 16-15: 使用 `Arc<T>` 包裝一個 `Mutex<T>` 能夠實現在多執行緒之間共享所有權</span>
+</Listing>
 
 這段程式碼會打印出如下：
 
@@ -115,6 +119,8 @@ Result: 10
 成功了！我們從 0 數到了 10，這好像沒啥大不了的，不過一路上我們確實學習了很多關於 `Mutex<T>` 和執行緒安全的知識！這個例子中構建的結構可以用於比增加計數更為複雜的操作。使用這個策略，我們可將計算任務分成獨立的部分，並分散到多個執行緒中，接著使用 `Mutex<T>` 使用各自的運算結果來更新最終的結果。
 
 注意，對於簡單的數值運算，[標準庫中 `std::sync::atomic` 模組][atomic] 提供了比 `Mutex<T>` 更簡單的型別。針對基本型別，這些型別提供了安全、併發、原子的操作。在上面的例子中，為了專注於講明白 `Mutex<T>` 的用法，我們才選擇在基本型別上使用 `Mutex<T>`。（譯註：對於上面例子中出現的 `i32` 加法操作，更好的做法是使用 `AtomicI32` 型別來完成。具體參考文件。）
+
+<a id="similarities-between-refcelltrct-and-mutextarct"></a>
 
 ### 比較 `RefCell<T>`/`Rc<T>` 和 `Mutex<T>`/`Arc<T>`
 

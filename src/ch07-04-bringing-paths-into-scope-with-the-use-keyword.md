@@ -6,25 +6,25 @@
 
 在示例 7-11 中，我們將 `crate::front_of_house::hosting` 模組引入了 `eat_at_restaurant` 函式的作用域，而我們只需要指定 `hosting::add_to_waitlist` 即可在 `eat_at_restaurant` 中呼叫 `add_to_waitlist` 函式。
 
-<span class="filename">檔名：src/lib.rs</span>
+<Listing number="7-11" file-name="src/lib.rs" caption="使用 `use` 將模組引入作用域">
 
 ```rust,noplayground,test_harness
 {{#rustdoc_include ../listings/ch07-managing-growing-projects/listing-07-11/src/lib.rs}}
 ```
 
-<span class="caption">示例 7-11: 使用 `use` 將模組引入作用域</span>
+</Listing>
 
 在作用域中增加 `use` 和路徑類似於在檔案系統中建立軟連線（符號連線，symbolic link）。透過在 crate 根增加 `use crate::front_of_house::hosting`，現在 `hosting` 在作用域中就是有效的名稱了，如同 `hosting` 模組被定義於 crate 根一樣。透過 `use` 引入作用域的路徑也會檢查私有性，同其它路徑一樣。
 
 注意 `use` 只能建立 `use` 所在的特定作用域內的捷徑。示例 7-12 將 `eat_at_restaurant` 函式移動到了一個叫 `customer` 的子模組，這又是一個不同於 `use` 語句的作用域，所以函式體不能編譯。
 
-<span class="filename">檔名：src/lib.rs</span>
+<Listing number="7-12" file-name="src/lib.rs" caption="`use` 語句只適用於其所在的作用域">
 
 ```rust,noplayground,test_harness,does_not_compile,ignore
 {{#rustdoc_include ../listings/ch07-managing-growing-projects/listing-07-12/src/lib.rs}}
 ```
 
-<span class="caption">示例 7-12: `use` 語句只適用於其所在的作用域</span>
+</Listing>
 
 編譯器錯誤顯示捷徑不再適用於 `customer` 模組中：
 
@@ -38,37 +38,37 @@
 
 在示例 7-11 中，你可能會比較疑惑，為什麼我們是指定 `use crate::front_of_house::hosting`，然後在 `eat_at_restaurant` 中呼叫 `hosting::add_to_waitlist` ，而不是透過指定一直到 `add_to_waitlist` 函式的 `use` 路徑來得到相同的結果，如示例 7-13 所示。
 
-<span class="filename">檔名：src/lib.rs</span>
+<Listing number="7-13" file-name="src/lib.rs" caption="使用 `use` 將 `add_to_waitlist` 函式引入作用域，這並不符合習慣">
 
 ```rust,noplayground,test_harness
 {{#rustdoc_include ../listings/ch07-managing-growing-projects/listing-07-13/src/lib.rs}}
 ```
 
-<span class="caption">示例 7-13: 使用 `use` 將 `add_to_waitlist` 函式引入作用域，這並不符合習慣</span>
+</Listing>
 
 雖然示例 7-11 和 7-13 都完成了相同的任務，但示例 7-11 是使用 `use` 將函式引入作用域的習慣用法。要想使用 `use` 將函式的父模組引入作用域，我們必須在呼叫函式時指定父模組，這樣可以清晰地表明函式不是在本地定義的，同時使完整路徑的重複度最小化。示例 7-13 中的程式碼不清楚 `add_to_waitlist` 是在哪裡被定義的。
 
 另一方面，使用 `use` 引入結構體、列舉和其他項時，習慣是指定它們的完整路徑。示例 7-14 展示了將 `HashMap` 結構體引入二進位制 crate 作用域的習慣用法。
 
-<span class="filename">檔名：src/main.rs</span>
+<Listing number="7-14" file-name="src/main.rs" caption="將 `HashMap` 引入作用域的習慣用法">
 
 ```rust
 {{#rustdoc_include ../listings/ch07-managing-growing-projects/listing-07-14/src/main.rs}}
 ```
 
-<span class="caption">示例 7-14: 將 `HashMap` 引入作用域的習慣用法</span>
+</Listing>
 
 這種習慣用法背後沒有什麼硬性要求：它只是一種慣例，人們已經習慣了以這種方式閱讀和編寫 Rust 程式碼。
 
 這個習慣用法有一個例外，那就是我們想使用 `use` 語句將兩個具有相同名稱的項帶入作用域，因為 Rust 不允許這樣做。示例 7-15 展示瞭如何將兩個具有相同名稱但不同父模組的 `Result` 型別引入作用域，以及如何引用它們。
 
-<span class="filename">檔名：src/lib.rs</span>
+<Listing number="7-15" file-name="src/lib.rs" caption="使用父模組將兩個具有相同名稱的型別引入同一作用域">
 
 ```rust,noplayground
 {{#rustdoc_include ../listings/ch07-managing-growing-projects/listing-07-15/src/lib.rs:here}}
 ```
 
-<span class="caption">示例 7-15: 使用父模組將兩個具有相同名稱的型別引入同一作用域</span>
+</Listing>
 
 如你所見，使用父模組可以區分這兩個 `Result` 型別。如果我們是指定 `use std::fmt::Result` 和 `use std::io::Result`，我們將在同一作用域擁有了兩個 `Result` 型別，當我們使用 `Result` 時，Rust 則不知道我們要用的是哪個。
 
@@ -76,13 +76,13 @@
 
 使用 `use` 將兩個同名型別引入同一作用域這個問題還有另一個解決辦法：在這個型別的路徑後面，我們使用 `as` 指定一個新的本地名稱或者**別名**。示例 7-16 展示了另一個編寫示例 7-15 中程式碼的方法，透過 `as` 重新命名其中一個 `Result` 型別。
 
-<span class="filename">檔名：src/lib.rs</span>
+<Listing number="7-16" file-name="src/lib.rs" caption="使用 `as` 關鍵字重新命名引入作用域的型別">
 
 ```rust,noplayground
 {{#rustdoc_include ../listings/ch07-managing-growing-projects/listing-07-16/src/lib.rs:here}}
 ```
 
-<span class="caption">示例 7-16: 使用 `as` 關鍵字重新命名引入作用域的型別</span>
+</Listing>
 
 在第二個 `use` 語句中，我們選擇 `IoResult` 作為 `std::io::Result` 的新名稱，它與從 `std::fmt` 引入作用域的 `Result` 並不衝突。示例 7-15 和示例 7-16 都是慣用寫法，如何選擇都取決於你！
 
@@ -92,13 +92,13 @@
 
 示例 7-17 將示例 7-11 根模組中的 `use` 改為 `pub use` 的程式碼。
 
-<span class="filename">檔名：src/lib.rs</span>
+<Listing number="7-17" file-name="src/lib.rs" caption="透過 `pub use` 使名稱可從新作用域中被匯入至任何程式碼">
 
 ```rust,noplayground,test_harness
 {{#rustdoc_include ../listings/ch07-managing-growing-projects/listing-07-17/src/lib.rs}}
 ```
 
-<span class="caption">示例 7-17: 透過 `pub use` 使名稱可從新作用域中被匯入至任何程式碼</span>
+</Listing>
 
 在這個修改之前，外部程式碼需要使用路徑 `restaurant::front_of_house::hosting::add_to_waitlist()` 來呼叫 `add_to_waitlist` 函式，並且還需要將 `front_of_house` 模組標記為 `pub`。現在這個 `pub use` 從根模組重匯出了 `hosting` 模組，外部程式碼現在可以使用路徑 `restaurant::hosting::add_to_waitlist()`。
 
@@ -108,15 +108,17 @@
 
 在第二章中我們編寫了一個猜猜看遊戲。那個專案使用了一個外部包 `rand` 來生成隨機數。為了在專案中使用 `rand`，在 *Cargo.toml* 中加入瞭如下行：
 
-<span class="filename">檔名：Cargo.toml</span>
+<Listing file-name="Cargo.toml">
 
 ```toml
 {{#include ../listings/ch02-guessing-game-tutorial/listing-02-02/Cargo.toml:9:}}
 ```
 
+</Listing>
+
 在 *Cargo.toml* 中加入 `rand` 依賴告訴了 Cargo 要從 [crates.io](https://crates.io) 下載 `rand` 和其依賴，並使其可在專案程式碼中使用。
 
-接著，為了將 `rand` 定義引入專案包的作用域，我們加入一行 `use` 起始的包名，它以 `rand` 包名開頭並列出了需要引入作用域的項。回憶一下第二章的“生成一個隨機數”部分，我們曾將 `rand::prelude` 模組中的項引入作用域並呼叫了 `rand::rng` 函式：
+接著，我們用一條 `use` 語句把所需的項引入作用域。路徑以 crate 名 `rand` 開頭，後面跟著要引入的項。回想一下第二章的[“生成一個隨機數”][rand]一節，我們把 `rand::prelude` 模組中的項引入了作用域，並呼叫了 `rand::rng` 函式：
 
 ```rust,ignore
 {{#rustdoc_include ../listings/ch02-guessing-game-tutorial/listing-02-03/src/main.rs:ch07-04}}
@@ -138,43 +140,45 @@ use std::collections::HashMap;
 
 當需要引入很多定義於相同包或相同模組的項時，為每一項單獨列出一行會佔用原始碼大量的垂直空間。例如猜猜看章節示例 2-4 中有兩行 `use` 語句都從 `std` 引入項到作用域：
 
-<span class="filename">檔名：src/main.rs</span>
+<Listing file-name="src/main.rs">
 
 ```rust,ignore
 {{#rustdoc_include ../listings/ch07-managing-growing-projects/no-listing-01-use-std-unnested/src/main.rs:here}}
 ```
 
+</Listing>
+
 相反，我們可以使用巢狀路徑將相同的項在一行中引入作用域。這麼做需要指定路徑的相同部分，接著是兩個冒號，接著是大括號中的各自不同的路徑部分，如示例 7-18 所示。
 
-<span class="filename">檔名：src/main.rs</span>
+<Listing number="7-18" file-name="src/main.rs" caption="指定巢狀的路徑在一行中將多個帶有相同字首的項引入作用域">
 
 ```rust,ignore
 {{#rustdoc_include ../listings/ch07-managing-growing-projects/listing-07-18/src/main.rs:here}}
 ```
 
-<span class="caption">示例 7-18: 指定巢狀的路徑在一行中將多個帶有相同字首的項引入作用域</span>
+</Listing>
 
 在較大的程式中，使用巢狀路徑從相同包或模組中引入很多項，可以顯著減少所需的獨立 `use` 語句的數量！
 
 我們可以在路徑的任何層級使用巢狀路徑，這在組合兩個共享子路徑的 `use` 語句時非常有用。例如，示例 7-19 中展示了兩個 `use` 語句：一個將 `std::io` 引入作用域，另一個將 `std::io::Write` 引入作用域：
 
-<span class="filename">檔名：src/lib.rs</span>
+<Listing number="7-19" file-name="src/lib.rs" caption="透過兩行 `use` 語句引入兩個路徑，其中一個是另一個的子路徑">
 
 ```rust,noplayground
 {{#rustdoc_include ../listings/ch07-managing-growing-projects/listing-07-19/src/lib.rs}}
 ```
 
-<span class="caption">示例 7-19: 透過兩行 `use` 語句引入兩個路徑，其中一個是另一個的子路徑</span>
+</Listing>
 
 兩個路徑的相同部分是 `std::io`，這正是第一個路徑。為了在一行 `use` 語句中引入這兩個路徑，可以在巢狀路徑中使用 `self`，如示例 7-20 所示。
 
-<span class="filename">檔名：src/lib.rs</span>
+<Listing number="7-20" file-name="src/lib.rs" caption="將示例 7-19 中部分重複的路徑合併為一個 `use` 語句">
 
 ```rust,noplayground
 {{#rustdoc_include ../listings/ch07-managing-growing-projects/listing-07-20/src/lib.rs}}
 ```
 
-<span class="caption">示例 7-20: 將示例 7-19 中部分重複的路徑合併為一個 `use` 語句</span>
+</Listing>
 
 這一行便將 `std::io` 和 `std::io::Write` 同時引入作用域。
 

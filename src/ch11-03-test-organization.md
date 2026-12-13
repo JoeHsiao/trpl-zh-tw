@@ -30,13 +30,13 @@
 
 測試社群中一直存在關於是否應該對私有函式直接進行測試的論戰，而在其他語言中想要測試私有函式是一件困難的，甚至是不可能的事。不過無論你堅持哪種測試意識形態，Rust 的私有性規則確實允許你測試私有函式。考慮示例 11-12 中帶有私有函式 `internal_adder` 的程式碼。
 
-<span class="filename">檔名：src/lib.rs</span>
+<Listing number="11-12" file-name="src/lib.rs" caption="測試私有函式">
 
 ```rust,noplayground
 {{#rustdoc_include ../listings/ch11-writing-automated-tests/listing-11-12/src/lib.rs}}
 ```
 
-<span class="caption">示例 11-12：測試私有函式</span>
+</Listing>
 
 注意 `internal_adder` 函式並沒有標記為 `pub`。測試也只是 Rust 程式碼，而 `tests` 模組也只是另一個模組。正如[“路徑用於引用模組樹中的項”][paths] 部分所說，子模組中的項可以使用其祖先模組中的項。在這個測試中，我們透過 `use super::*` 將 `tests` 模組父模組中的所有項引入作用域，然後測試就可以呼叫 `internal_adder`。如果你並不認為應該測試私有函式，Rust 也不會強迫你這麼做。
 
@@ -62,13 +62,13 @@ adder
 
 將示例 11-13 中的程式碼輸入到 *tests/integration_test.rs* 檔案中。
 
-<span class="filename">檔名：tests/integration_test.rs</span>
+<Listing number="11-13" file-name="tests/integration_test.rs" caption="一個 `adder` crate 中函式的整合測試">
 
 ```rust,ignore
 {{#rustdoc_include ../listings/ch11-writing-automated-tests/listing-11-13/tests/integration_test.rs}}
 ```
 
-<span class="caption">示例 11-13：一個 `adder` crate 中函式的整合測試</span>
+</Listing>
 
 因為每一個 *tests* 目錄中的測試檔案都是完全獨立的 crate，所以需要將庫引入到每個測試 crate 的作用域中。為此與單元測試不同，我們需要在檔案頂部新增 `use adder::add_two;`，這在單元測試中是不需要的。
 

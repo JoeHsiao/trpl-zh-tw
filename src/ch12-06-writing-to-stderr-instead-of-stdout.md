@@ -32,13 +32,13 @@ Problem parsing arguments: not enough arguments
 
 讓我們如示例 12-24 所示的程式碼改變錯誤資訊是如何被列印的。得益於本章早些時候的重構，所有列印錯誤資訊的程式碼都位於 `main` 一個函式中。標準庫提供了 `eprintln!` 宏來列印到標準錯誤流，所以將兩個呼叫 `println!` 列印錯誤資訊的位置替換為 `eprintln!`：
 
-<span class="filename">檔名：src/main.rs</span>
+<Listing number="12-24" file-name="src/main.rs" caption="使用 `eprintln!` 將錯誤資訊寫入標準錯誤而不是標準輸出">
 
 ```rust,ignore
 {{#rustdoc_include ../listings/ch12-an-io-project/listing-12-24/src/main.rs:here}}
 ```
 
-<span class="caption">示例 12-24：使用 `eprintln!` 將錯誤資訊寫入標準錯誤而不是標準輸出</span>
+</Listing>
 
 現在我們再次嘗試用同樣的方式執行程式，不使用任何引數並透過 `>` 重定向標準輸出：
 

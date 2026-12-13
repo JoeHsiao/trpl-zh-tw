@@ -34,17 +34,13 @@ $ cargo add trpl
 
 讓我們開始編寫一個函式，它獲取一個網頁 URL 作為引數，請求該 URL 並返回標題元素的文字（見示例 17-1）。
 
-<figure class="listing">
-
-<span class="file-name">檔名：src/main.rs</span>
+<Listing number="17-1" file-name="src/main.rs" caption="定義一個 async 函式來獲取一個 HTML 頁面的標題元素">
 
 ```rust
 {{#rustdoc_include ../listings/ch17-async-await/listing-17-01/src/main.rs:all}}
 ```
 
-<figcaption>示例 17-1：定義一個 async 函式來獲取一個 HTML 頁面的標題元素</figcaption>
-
-</figure>
+</Listing>
 
 首先，我們定義了一個名為 `page_title` 的函式，並用 `async` 關鍵字標記它。然後使用 `trpl::get` 函式抓取傳入的 URL，再用 `await` 關鍵字等待響應。為了得到 `response` 的文字，我們呼叫它的 `text` 方法，並再次使用 `await` 進行等待。這兩個步驟都是非同步的。對於 `get` 函式來說，我們必須等待伺服器先把響應的第一部分發回來，其中包括 HTTP headers、cookies 等，這些內容可以和響應體分開發送。尤其當響應體很大時，全部資料到達可能要花上一些時間。由於我們必須等待響應*完整*到達，`text` 方法自然也是 async 的。
 
@@ -56,17 +52,13 @@ $ cargo add trpl
 
 注意，Rust 的 `await` 關鍵字放在要等待的表示式*後面*，而不是前面。也就是說，它是一個 *postfix keyword*（字尾關鍵字）。如果你在其他語言裡用過 async，這一點可能和你的習慣不同；但在 Rust 中，這種設計會讓鏈式方法呼叫更易讀。因此，我們可以把 `page_title` 的函式體改寫成在 `trpl::get` 和 `text` 呼叫之間插入 `await` 的鏈式寫法，如示例 17-2 所示：
 
-<figure class="listing">
-
-<span class="file-name">檔名：src/main.rs</span>
+<Listing number="17-2" file-name="src/main.rs" caption="使用 `await` 關鍵字的鏈式呼叫">
 
 ```rust
 {{#rustdoc_include ../listings/ch17-async-await/listing-17-02/src/main.rs:chaining}}
 ```
 
-<figcaption>示例 17-2：使用 `await` 關鍵字的鏈式呼叫</figcaption>
-
-</figure>
+</Listing>
 
 這樣我們就成功編寫了第一個非同步函式！在我們向 `main` 加入一些程式碼呼叫它之前，讓我們再多瞭解下我們寫了什麼以及它的意義。
 
@@ -99,21 +91,19 @@ fn page_title(url: &str) -> impl Future<Output = Option<String>> {
 
 現在我們可以在 `main` 中呼叫 `page_title`。
 
+<a id="determining-a-single-pages-title"></a>
+
 ### 使用執行時執行非同步函式
 
 首先，我們只獲取單個頁面的標題，如示例 17-3 所示。不幸的是，這段程式碼還不能編譯。
 
-<figure class="listing">
-
-<span class="file-name">檔名：src/main.rs</span>
+<Listing number="17-3" file-name="src/main.rs" caption="在 `main` 中透過一個使用者提供的引數呼叫 `page_title` 函式">
 
 ```rust,ignore,does_not_compile
 {{#rustdoc_include ../listings/ch17-async-await/listing-17-03/src/main.rs:main}}
 ```
 
-<figcaption>示例 17-3：在 `main` 中透過一個使用者提供的引數呼叫 `page_title` 函式</figcaption>
-
-</figure>
+</Listing>
 
 我們沿用了第十二章[“接受命令列引數”][cli-args]一節中獲取命令列引數的模式。然後把 URL 引數傳給 `page_title`，再等待它的結果。由於 future 產出的值是 `Option<String>`，我們使用 `match` 表示式來根據頁面是否含有 `<title>` 列印不同的資訊。
 
@@ -141,17 +131,15 @@ error[E0752]: `main` function is not allowed to be `async`
 
 我們當然可以把 `page_title` 返回的 future 直接傳給 `block_on`，並在它完成後對得到的 `Option<String>` 進行匹配，就像我們在示例 17-3 中本來打算做的那樣。不過，本章的大部分例子裡（以及現實中的大多數 async 程式碼裡），我們都不止會進行一次非同步函式呼叫，因此我們改為傳入一個 `async` 塊，並在其中顯式等待 `page_title` 的結果，如示例 17-4 所示。
 
-<figure class="listing">
+<Listing number="17-4" caption="使用 `trpl::block_on` 等待一個 async 程式碼塊" file-name="src/main.rs">
 
-<span class="file-name">檔名：src/main.rs</span>
+<!-- should_panic,noplayground because mdbook test does not pass args -->
 
 ```rust,should_panic,noplayground
 {{#rustdoc_include ../listings/ch17-async-await/listing-17-04/src/main.rs:run}}
 ```
 
-<figcaption>示例 17-4：使用 `trpl::block_on` 等待一個 async 程式碼塊</figcaption>
-
-</figure>
+</Listing>
 
 當我們執行這段程式碼時，就會得到一開始期待的行為：
 
@@ -181,13 +169,13 @@ The title for https://www.rust-lang.org was
 
 現在讓我們把這些部分組合起來，看看如何編寫併發程式碼。
 
+<a id="racing-our-two-urls-against-each-other"></a>
+
 ### 讓兩個 URL 併發競爭
 
 在示例 17-5 中，我們會對從命令列傳入的兩個不同 URL 分別呼叫 `page_title`，並選出最先完成的那個 future。
 
-<figure class="listing">
-
-<span class="file-name">檔名：src/main.rs</span>
+<Listing number="17-5" caption="分別對兩個 URL 呼叫 `page_title`，看哪個呼叫先返回" file-name="src/main.rs">
 
 <!-- should_panic,noplayground because mdbook does not pass args -->
 
@@ -195,9 +183,7 @@ The title for https://www.rust-lang.org was
 {{#rustdoc_include ../listings/ch17-async-await/listing-17-05/src/main.rs:all}}
 ```
 
-<figcaption>示例 17-5：對兩個 URL 呼叫 `page_title`，看誰先返回</figcaption>
-
-</figure>
+</Listing>
 
 我們首先分別對使用者提供的兩個 URL 呼叫 `page_title`。隨後把得到的 future 儲存到 `title_fut_1` 和 `title_fut_2` 中。記住，它們此時還什麼都沒做，因為 future 是惰性的，而我們也還沒有等待它們。接著我們把這些 future 傳給 `trpl::select`，它會返回一個值，用來表明傳入的 future 中哪一個最先完成。
 

@@ -83,7 +83,7 @@ $ cargo clippy
 
 例如，假設你寫了一個程式，像下面這樣使用某個數學常量的近似值，例如 pi：
 
-<span class="filename">檔名：src/main.rs</span>
+<Listing file-name="src/main.rs">
 
 ```rust
 fn main() {
@@ -92,6 +92,8 @@ fn main() {
     println!("the area of the circle is {}", x * r * r);
 }
 ```
+
+</Listing>
 
 在此專案上執行 `cargo clippy` 會導致這個錯誤：
 
@@ -109,7 +111,7 @@ error: approximate value of `f{32, 64}::consts::PI` found
 
 該錯誤提示你 Rust 已經定義了一個更精確的 `PI` 常量，如果使用該常量，你的程式會更為正確。你可以將程式碼改為使用 `PI` 常量。如下程式碼就不會引發 Clippy 的任何錯誤或警告：
 
-<span class="filename">檔名：src/main.rs</span>
+<Listing file-name="src/main.rs">
 
 ```rust
 fn main() {
@@ -118,6 +120,8 @@ fn main() {
     println!("the area of the circle is {}", x * r * r);
 }
 ```
+
+</Listing>
 
 有關 Clippy 的更多資訊，請參閱 [其文件][clippy]。
 

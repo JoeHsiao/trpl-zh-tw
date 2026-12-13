@@ -50,11 +50,13 @@
 
 一種實現方式是將猜測解析成 `i32` 而不僅僅是 `u32`，來默許輸入負數，接著檢查數字是否在範圍內，像這樣：
 
-<span class="filename">檔名：src/main.rs</span>
+<Listing file-name="src/main.rs">
 
 ```rust,ignore
 {{#rustdoc_include ../listings/ch09-error-handling/no-listing-09-guess-out-of-range/src/main.rs:here}}
 ```
+
+</Listing>
 
 `if` 表示式檢查了值是否超出範圍，告訴使用者出了什麼問題，並呼叫 `continue` 開始下一次迴圈，請求另一個猜測。`if` 表示式之後，就可以在知道 `guess` 在 1 到 100 之間的情況下與秘密數字作比較了。
 
@@ -62,13 +64,13 @@
 
 相反我們可以在一個專用的模組中建立一個新型別來將驗證放入建立其例項的函式中，而不是到處重複這些檢查。這樣就可以安全地在函式簽名中使用新型別並相信它們接收到的值。示例 9-13 中展示了一個定義 `Guess` 型別的方法，只有在 `new` 函式接收到 1 到 100 之間的值時才會建立 `Guess` 的例項：
 
-<span class="filename">檔名：src/guessing_game.rs</span>
+<Listing number="9-13" caption="一個 `Guess` 型別，它只在值位於 1 和 100 之間時才繼續" file-name="src/guessing_game.rs">
 
 ```rust
 {{#rustdoc_include ../listings/ch09-error-handling/listing-09-13/src/guessing_game.rs}}
 ```
 
-<span class="caption">示例 9-13：一個 `Guess` 型別，它只在值位於 1 和 100 之間時才繼續</span>
+</Listing>
 
 注意，這段位於 *src/guessing_game.rs* 的程式碼依賴於在 *src/lib.rs* 中新增 `mod guessing_game;` 模組宣告，不過這裡沒有把那部分展示出來。在這個新模組檔案裡，我們定義了一個名為 `Guess` 的結構體，它有一個名為 `value` 的欄位，用來儲存 `i32` 型別的數字。
 

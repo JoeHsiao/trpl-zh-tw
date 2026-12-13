@@ -8,7 +8,7 @@
 
 首先，我們將從一系列的規則開始，在你未來組織程式碼的時候，這些規則可被用作簡單的參考。接下來我們將會詳細的解釋每條規則。
 
-## 模組小抄（Cheat Sheet）
+### 模組小抄（Cheat Sheet）
 
 在深入瞭解模組和路徑的細節之前，這裡提供一個簡單的參考，用來解釋模組、路徑、`use`關鍵詞和`pub`關鍵詞如何在編譯器中工作，以及大部分開發者如何組織他們的程式碼。我們將在本章中舉例說明每條規則，但這是回顧模組工作原理的絕佳參考。
 
@@ -40,19 +40,23 @@ backyard
 
 這個例子中的 crate 根檔案是 *src/main.rs*，該檔案包含了：
 
-<span class="filename">檔名：src/main.rs</span>
+<Listing file-name="src/main.rs">
 
 ```rust,noplayground,ignore
 {{#rustdoc_include ../listings/ch07-managing-growing-projects/quick-reference-example/src/main.rs}}
 ```
 
+</Listing>
+
 `pub mod garden;` 行告訴編譯器將 *src/garden.rs* 中發現的程式碼包含進來：
 
-<span class="filename">檔名：src/garden.rs</span>
+<Listing file-name="src/garden.rs">
 
 ```rust,noplayground,ignore
 {{#rustdoc_include ../listings/ch07-managing-growing-projects/quick-reference-example/src/garden.rs}}
 ```
+
+</Listing>
 
 在此處，`pub mod vegetables;` 意味著在 *src/garden/vegetables.rs* 中的程式碼也應該被包含。這些程式碼是：
 
@@ -72,13 +76,13 @@ backyard
 
 為了以這種方式構建我們的 `crate`，我們可以將其功能組織到巢狀模組中。透過執行 `cargo new restaurant --lib` 來建立一個新的名為 `restaurant` 的庫。然後將示例 7-1 中所羅列出來的程式碼放入 *src/lib.rs* 中，來定義一些模組和函式簽名；這段程式碼即為前臺部分。
 
-<span class="filename">檔名：src/lib.rs</span>
+<Listing number="7-1" file-name="src/lib.rs" caption="一個包含了其他內建了函式的模組的 `front_of_house` 模組">
 
 ```rust,noplayground
 {{#rustdoc_include ../listings/ch07-managing-growing-projects/listing-07-01/src/lib.rs}}
 ```
 
-<span class="caption">示例 7-1：一個包含了其他內建了函式的模組的 `front_of_house` 模組</span>
+</Listing>
 
 我們使用 `mod` 關鍵字來定義模組，後跟模組名（本例中叫做 `front_of_house`），並且用花括號包圍模組的主體。在模組內，我們還可以定義其它的模組，就像本例中的 `hosting` 和 `serving` 模組。模組還可以儲存一些定義的其它項，比如結構體、列舉、常量、trait、或者如示例 7-1 所示的函式。
 
@@ -87,6 +91,8 @@ backyard
 在前面我們提到了，`src/main.rs` 和 `src/lib.rs` 叫做 crate 根。之所以這樣叫它們是因為這兩個檔案的內容都分別在 crate 模組結構的根組成了一個名為 `crate` 的模組，該結構被稱為**模組樹**（*module tree*）。
 
 示例 7-2 展示了示例 7-1 中模組樹的結構。
+
+<Listing number="7-2" caption="示例 7-1 中程式碼的模組樹">
 
 ```text
 crate
@@ -100,7 +106,7 @@ crate
          └── take_payment
 ```
 
-<span class="caption">示例 7-2: 示例 7-1 中程式碼的模組樹</span>
+</Listing>
 
 這個樹展示了一些模組是如何被嵌入到另一個模組的（例如，`hosting` 巢狀在 `front_of_house` 中）。這個樹還展示了一些模組是互為**兄弟**（*siblings*）的，這意味著它們定義在同一模組中；`hosting` 和 `serving` 被一起定義在 `front_of_house` 中。繼續沿用家庭關係的比喻，如果一個模組 A 被包含在模組 B 中，我們將模組 A 稱為模組 B 的 **子**（*child*）模組，模組 B 則是模組 A 的 **父**（*parent*）模組。注意，整個模組樹都植根於名為 `crate` 的隱式模組下。
 

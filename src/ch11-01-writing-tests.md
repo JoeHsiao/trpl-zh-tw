@@ -30,13 +30,24 @@ $ cd adder
 
 `adder` 庫中 _src/lib.rs_ 的內容應該看起來如示例 11-1 所示：
 
-<span class="filename">檔名：src/lib.rs</span>
+<Listing number="11-1" file-name="src/lib.rs" caption="由 `cargo new` 自動生成的測試模組和函式">
+
+<!-- manual-regeneration
+cd listings/ch11-writing-automated-tests
+rm -rf listing-11-01
+cargo new listing-11-01 --lib --name adder
+cd listing-11-01
+echo "$ cargo test" > output.txt
+RUSTFLAGS="-A unused_variables -A dead_code" RUST_TEST_THREADS=1 cargo test >> output.txt 2>&1
+git diff output.txt # commit any relevant changes; discard irrelevant ones
+cd ../../..
+-->
 
 ```rust,noplayground
 {{#rustdoc_include ../listings/ch11-writing-automated-tests/listing-11-01/src/lib.rs}}
 ```
 
-<span class="caption">示例 11-1：由 `cargo new` 自動生成的測試模組和函式</span>
+</Listing>
 
 檔案以一個示例 `add` 函式開頭，這樣我們就有東西可以測試。
 
@@ -46,11 +57,13 @@ $ cd adder
 
 `cargo test` 命令會執行專案中所有的測試，如示例 11-2 所示：
 
+<Listing number="11-2" caption="執行自動生成測試的輸出">
+
 ```console
 {{#include ../listings/ch11-writing-automated-tests/listing-11-01/output.txt}}
 ```
 
-<span class="caption">示例 11-2：執行自動生成測試的輸出</span>
+</Listing>
 
 Cargo 編譯並運行了測試。可以看到 `running 1 test` 這一行。下一行顯示了生成的測試函式的名稱，`tests::it_works`，以及測試的執行結果，`ok`。接著可以看到全體測試執行結果的摘要：`test result: ok.` 意味著所有測試都通過了。`1 passed; 0 failed` 表示透過或失敗的測試數量。
 
@@ -78,21 +91,23 @@ Cargo 編譯並運行了測試。可以看到 `running 1 test` 這一行。下�
 
 現在讓我們增加另一個測試，不過這一次是一個會失敗的測試！當測試函式中出現 panic 時測試就失敗了。每一個測試都在一個新執行緒中執行，當主執行緒發現測試執行緒異常了，就將對應測試標記為失敗。第九章講到了最簡單的造成 panic 的方法：呼叫 `panic!` 宏。寫入新測試 `another` 後，_src/lib.rs_ 現在看起來如示例 11-3 所示：
 
-<span class="filename">檔名：src/lib.rs</span>
+<Listing number="11-3" file-name="src/lib.rs" caption="增加第二個因呼叫了 `panic!` 而失敗的測試">
 
 ```rust,panics,noplayground
 {{#rustdoc_include ../listings/ch11-writing-automated-tests/listing-11-03/src/lib.rs}}
 ```
 
-<span class="caption">示例 11-3：增加第二個因呼叫了 `panic!` 而失敗的測試</span>
+</Listing>
 
 再次 `cargo test` 執行測試。輸出應該看起來像示例 11-4，它表明 `exploration` 測試通過了而 `another` 失敗了：
+
+<Listing number="11-4" caption="一個測試透過和一個測試失敗的測試結果">
 
 ```console
 {{#include ../listings/ch11-writing-automated-tests/listing-11-03/output.txt}}
 ```
 
-<span class="caption">示例 11-4：一個測試透過和一個測試失敗的測試結果</span>
+</Listing>
 
 `test tests::another` 這一行是 `FAILED` 而不是 `ok` 了。在單獨測試結果和摘要之間多了兩個新的部分：第一個部分顯示了測試失敗的詳細原因。在這個例子中，詳細資訊表明 `tests::another` 在 *src/lib.rs* 的第 17 行以 `Make this test fail` 訊息觸發 panic，因此測試失敗。下一部分列出了所有失敗的測試，這在有很多測試和很多失敗測試的詳細輸出時很有幫助。我們可以透過使用失敗測試的名稱來只執行這個測試，以便除錯；下一部分 [“控制測試如何執行”][controlling-how-tests-are-run] 會講到更多執行測試的方法。
 
@@ -108,23 +123,23 @@ Cargo 編譯並運行了測試。可以看到 `running 1 test` 這一行。下�
 
 回憶一下第五章中，示例 5-15 中有一個 `Rectangle` 結構體和一個 `can_hold` 方法，在示例 11-5 中再次使用它們。將它們放進 _src/lib.rs_ 並使用 `assert!` 宏編寫一些測試。
 
-<span class="filename">檔名：src/lib.rs</span>
+<Listing number="11-5" file-name="src/lib.rs" caption="第五章中 `Rectangle` 結構體和其 `can_hold` 方法">
 
 ```rust,noplayground
 {{#rustdoc_include ../listings/ch11-writing-automated-tests/listing-11-05/src/lib.rs}}
 ```
 
-<span class="caption">示例 11-5：第五章中 `Rectangle` 結構體和其 `can_hold` 方法</span>
+</Listing>
 
 `can_hold` 方法返回一個布林值，這意味著它完美符合 `assert!` 宏的使用場景。在示例 11-6 中，讓我們編寫一個 `can_hold` 方法的測試來作為練習，這裡建立一個寬為 8 高為 7 的 `Rectangle` 例項，並假設它可以放得下另一個寬為 5 高為 1 的 `Rectangle` 例項：
 
-<span class="filename">檔名：src/lib.rs</span>
+<Listing number="11-6" file-name="src/lib.rs" caption="一個 `can_hold` 的測試，檢查一個較大的矩形確實能放得下一個較小的矩形">
 
 ```rust,noplayground
 {{#rustdoc_include ../listings/ch11-writing-automated-tests/listing-11-06/src/lib.rs:here}}
 ```
 
-<span class="caption">示例 11-6：一個 `can_hold` 的測試，檢查一個較大的矩形確實能放得下一個較小的矩形</span>
+</Listing>
 
 注意在 `tests` 模組中新增加了一行：`use super::*;`。`tests` 是一個普通的模組，它遵循第七章 [“路徑用於引用模組樹中的項”][paths-for-referring-to-an-item-in-the-module-tree] 部分介紹的可見性規則。因為 `tests` 模組是一個內部模組，要測試外部模組中的程式碼，需要將其引入到內部模組的作用域中。這裡選擇使用 glob 全域性匯入，以便在 `tests` 模組中使用所有在外部模組定義的內容。
 
@@ -170,13 +185,13 @@ Cargo 編譯並運行了測試。可以看到 `running 1 test` 這一行。下�
 
 示例 11-7 中，讓我們編寫一個對其引數加二並返回結果的函式 `add_two`。接著使用 `assert_eq!` 宏測試這個函式。
 
-<span class="filename">檔名：src/lib.rs</span>
+<Listing number="11-7" file-name="src/lib.rs" caption="使用 `assert_eq!` 宏測試 `add_two` 函式">
 
 ```rust,noplayground
 {{#rustdoc_include ../listings/ch11-writing-automated-tests/listing-11-07/src/lib.rs}}
 ```
 
-<span class="caption">示例 11-7：使用 `assert_eq!` 宏測試 `add_two` 函式</span>
+</Listing>
 
 測試通過了！
 
@@ -254,13 +269,13 @@ Cargo 編譯並運行了測試。可以看到 `running 1 test` 這一行。下�
 
 示例 11-8 展示了一個測試，檢查 `Guess::new` 在錯誤條件下是否如我們所料那樣。
 
-<span class="filename">檔名：src/lib.rs</span>
+<Listing number="11-8" file-name="src/lib.rs" caption="測試會造成 `panic!` 的條件">
 
 ```rust,noplayground
 {{#rustdoc_include ../listings/ch11-writing-automated-tests/listing-11-08/src/lib.rs}}
 ```
 
-<span class="caption">示例 11-8：測試會造成 `panic!` 的條件</span>
+</Listing>
 
 `#[should_panic]` 屬性位於 `#[test]` 之後，對應的測試函式之前。讓我們看看測試透過時它是什麼樣子：
 
@@ -284,13 +299,13 @@ Cargo 編譯並運行了測試。可以看到 `running 1 test` 這一行。下�
 
 然而 `should_panic` 測試結果可能會非常含糊不清。`should_panic` 甚至在一些不是我們期望的原因而導致 panic 時也會透過。為了使 `should_panic` 測試結果更精確，我們可以給 `should_panic` 屬性增加一個可選的 `expected` 引數。測試工具會確保錯誤資訊中包含其提供的文字。例如，考慮示例 11-9 中修改過的 `Guess`，這裡 `new` 函式根據其值是過大還或者過小而提供不同的 panic 資訊：
 
-<span class="filename">檔名：src/lib.rs</span>
+<Listing number="11-9" file-name="src/lib.rs" caption="一個錯誤資訊包含特定子字串的 `panic!` 條件的測試">
 
 ```rust,noplayground
 {{#rustdoc_include ../listings/ch11-writing-automated-tests/listing-11-09/src/lib.rs:here}}
 ```
 
-<span class="caption">示例 11-9：一個錯誤資訊包含特定子字串的 `panic!` 條件的測試</span>
+</Listing>
 
 這個測試會透過，因為 `should_panic` 屬性中 `expected` 引數提供的值是 `Guess::new` 函式 panic 資訊的子串。我們可以指定期望的整個 panic 資訊，在這個例子中是 `Guess value must be less than or equal to 100, got 200` 。資訊的選擇取決於 panic 資訊有多獨特或動態，和你希望測試有多準確。在這個例子中，錯誤資訊的子字串足以確保函式在 `else if value > 100` 的情況下執行。
 

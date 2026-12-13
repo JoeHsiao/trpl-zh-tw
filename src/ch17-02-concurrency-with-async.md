@@ -1,3 +1,5 @@
+<a id="concurrency-with-async"></a>
+
 ## 使用 async 實現併發
 
 [ch17-02-concurrency-with-async.md](https://github.com/rust-lang/book/blob/f78ab89d7545ac17780e6a367055cc089f4cd2ec/src/ch17-02-concurrency-with-async.md)
@@ -6,21 +8,19 @@
 
 在很多情況下，使用非同步處理併發的 API 與使用執行緒的非常相似。在其它的一些情況，它們則非常不同。即便執行緒與非同步的 API *看起來* 很類似，通常它們有著不同的行為，同時它們幾乎總是有著不同的效能特點。
 
+<a id="counting"></a>
+
 ### 使用 `spawn_task` 建立新任務
 
-第十六章中我們應付的第一個任務是在兩個不同的執行緒中計數。讓我們用非同步來完成相同的任務。`trpl` crate 提供了一個 `spawn_task` 函式，它看起來非常像 `thread::spawn` API，和一個 `sleep` 函式，這是 `thread::sleep` API 的非同步版本。我們可以將它們結合使用，實現與執行緒示例相同的計數功能，如示例 17-6 所示。
+在第十六章[“使用 `spawn` 建立新執行緒”][thread-spawn]一節中，我們做的第一件事就是讓兩個執行緒分別計數。現在讓我們用非同步程式碼來做同樣的事。`trpl` crate 提供了兩個函式，其中 `spawn_task` 的用法和 `thread::spawn` 很相似，`sleep` 則是 `thread::sleep` 的非同步版本。把它們結合起來，就能實現和執行緒示例一樣的計數功能，如示例 17-6 所示。
 
-<figure class="listing">
-
-<span class="file-name">檔名：src/main.rs</span>
+<Listing number="17-6" caption="建立一個新任務，在主任務列印內容的同時列印另一組內容" file-name="src/main.rs">
 
 ```rust
 {{#rustdoc_include ../listings/ch17-async-await/listing-17-06/src/main.rs:all}}
 ```
 
-<figcaption>示例 17-6：建立一個新任務，在主任務列印內容的同時列印另一組內容</figcaption>
-
-</figure>
+</Listing>
 
 作為起點，我們在 `main` 函式中使用 `trpl::block_on`，這樣頂層函式就可以寫成 async 風格。
 
@@ -48,17 +48,13 @@ hi number 5 from the first task!
 
 這個版本會在主 async 塊中的 `for` 迴圈一結束就停止，因為當 `main` 函式結束時，由 `spawn_task` 生成的任務也會被關閉。如果你想讓它一直執行到任務自身完成，就需要使用 join handle 來等待第一個任務結束。線上程的版本中，我們使用 `join` 方法“阻塞”等待執行緒執行結束。在示例 17-7 中，我們可以使用 `await` 做同樣的事，因為任務控制代碼本身就是一個 future。它的 `Output` 型別是 `Result`，所以在等待之後還要再 `unwrap` 一次。
 
-<figure class="listing">
-
-<span class="file-name">檔名：src/main.rs</span>
+<Listing number="17-7" caption="在 join 控制代碼上使用 `await`，讓任務執行到完成" file-name="src/main.rs">
 
 ```rust
 {{#rustdoc_include ../listings/ch17-async-await/listing-17-07/src/main.rs:handle}}
 ```
 
-<figcaption>示例 17-7：在 join 控制代碼上使用 `await`，讓任務執行到完成</figcaption>
-
-</figure>
+</Listing>
 
 更新後的版本會一直執行到*兩個*迴圈都完成為止：
 
@@ -88,17 +84,13 @@ hi number 9 from the first task!
 
 在第十六章[“等待所有執行緒完成”][join-handles]一節中，我們展示瞭如何對 `std::thread::spawn` 返回的 `JoinHandle` 呼叫 `join` 方法。`trpl::join` 與之類似，不過它面向的是 future。當你把兩個 future 傳給它時，它會生成一個新的 future；等到*兩個*傳入的 future 都完成時，這個新 future 的輸出就是一個包含它們各自輸出值的元組。因此，在示例 17-8 中，我們用 `trpl::join` 來等待 `fut1` 和 `fut2` 完成。我們*不會*分別等待 `fut1` 和 `fut2`，而是等待 `trpl::join` 生成的那個新 future。這裡我們忽略它的輸出，因為那不過是一個包含兩個 unit 值的元組。
 
-<figure class="listing">
-
-<span class="file-name">檔名：src/main.rs</span>
+<Listing number="17-8" caption="使用 `trpl::join` 等待兩個匿名 future" file-name="src/main.rs">
 
 ```rust
 {{#rustdoc_include ../listings/ch17-async-await/listing-17-08/src/main.rs:join}}
 ```
 
-<figcaption>示例 17-8：使用 `trpl::join` 等待兩個匿名 future</figcaption>
-
-</figure>
+</Listing>
 
 執行後，我們會看到兩個 future 都執行到了結束：
 
@@ -141,17 +133,13 @@ hi number 9 from the first task!
 
 在 future 之間共享資料的方式也會讓你感到熟悉：我們再次使用訊息傳遞，只不過這次使用的是非同步版本的型別和函式。為了展示基於執行緒的併發和基於 future 的併發之間的一些關鍵差別，我們會和第十六章[“透過訊息傳遞線上程間傳送資料”][message-passing-threads]一節稍微走一條不一樣的路線。在示例 17-9 中，我們先只使用一個 async 程式碼塊，而*不*像之前那樣顯式地建立一個獨立任務。
 
-<figure class="listing">
-
-<span class="file-name">檔名：src/main.rs</span>
+<Listing number="17-9" caption="建立一個非同步通道（async channel）並賦值其兩端為 `tx` 和 `rx`" file-name="src/main.rs">
 
 ```rust
 {{#rustdoc_include ../listings/ch17-async-await/listing-17-09/src/main.rs:channel}}
 ```
 
-<figcaption>示例 17-9：建立一個非同步通道（async channel）並賦值其兩端為 `tx` 和 `rx`</figcaption>
-
-</figure>
+</Listing>
 
 這裡我們使用了 `trpl::channel`，一個第十六章用於執行緒的多生產者、單消費者通道 API 的非同步版本。非同步版本的 API 與基於執行緒的版本只有一點微小的區別：它使用一個可變的而不是不可變的 `rx`，並且它的 `recv` 方法產生一個需要 await 的 future 而不是直接返回值。現在我們可以傳送端向接收端傳送訊息了。注意我們無需產生一個獨立的執行緒或者任務；只需等待（await） `rx.recv` 呼叫。
 
@@ -163,17 +151,13 @@ hi number 9 from the first task!
 
 讓我們透過傳送一系列訊息並在之間休眠來解決第一個問題，如示例 17-10 所示：
 
-<figure class="listing">
-
-<span class="file-name">檔名：src/main.rs</span>
+<Listing number="17-10" caption="透過非同步通道傳送和接收多個訊息並在每個訊息之間透過 `await` 休眠" file-name="src/main.rs">
 
 ```rust,ignore
 {{#rustdoc_include ../listings/ch17-async-await/listing-17-10/src/main.rs:many-messages}}
 ```
 
-<figcaption>示例 17-10：透過非同步通道傳送和接收多個訊息並在每個訊息之間透過 `await` 休眠</figcaption>
-
-</figure>
+</Listing>
 
 除了傳送訊息之外，我們還需要接收它們。在這個例子中我們可以手動接收，就是呼叫四次 `rx.recv().await`，因為我們知道進來了多少條訊息。然而，在現實世界中，我們通常會等待 *未知* 數量的訊息。這時我們需要一直等待直到可以確認沒有更多訊息了為止。
 
@@ -195,17 +179,13 @@ hi number 9 from the first task!
 
 <!-- We cannot test this one because it never stops! -->
 
-<figure class="listing">
-
-<span class="file-name">檔名：src/main.rs</span>
+<Listing number="17-11" caption="將 `send` 和 `recv` 分隔到其各自的 `async` 程式碼塊中並 await 這些程式碼塊的 future" file-name="src/main.rs">
 
 ```rust,ignore
 {{#rustdoc_include ../listings/ch17-async-await/listing-17-11/src/main.rs:futures}}
 ```
 
-<figcaption>示例 17-11：將 `send` 和 `recv` 分隔到其各自的 `async` 程式碼塊中並 await 這些程式碼塊的 future</figcaption>
-
-</figure>
+</Listing>
 
 使用示例 17-11 中更新後的程式碼後，訊息就會以 500 毫秒的間隔輸出，而不是在 2 秒之後一次性全部打印出來。
 
@@ -226,17 +206,13 @@ hi number 9 from the first task!
 
 在示例 17-12 中，我們把傳送訊息用的程式碼塊從 `async` 改為 `async move`。
 
-<figure class="listing">
-
-<span class="file-name">檔名：src/main.rs</span>
+<Listing number="17-12" caption="對示例 17-11 的修改版本，它會在完成後正確關閉" file-name="src/main.rs">
 
 ```rust
 {{#rustdoc_include ../listings/ch17-async-await/listing-17-12/src/main.rs:with-move}}
 ```
 
-<figcaption>示例 17-12：對示例 17-11 的修改版本，它會在完成後正確關閉</figcaption>
-
-</figure>
+</Listing>
 
 執行*這個*版本的程式碼後，它就會在最後一條訊息傳送並接收完之後正常退出。接下來，我們來看看，如果要從多個 future 傳送資料，又需要做哪些變化。
 
@@ -244,17 +220,13 @@ hi number 9 from the first task!
 
 這個非同步通道同樣也是多生產者通道，因此如果我們希望從多個 future 傳送訊息，就可以對 `tx` 呼叫 `clone`，如示例 17-13 所示。
 
-<figure class="listing">
-
-<span class="file-name">檔名：src/main.rs</span>
+<Listing number="17-13" caption="在 async 程式碼塊中使用多個生產者" file-name="src/main.rs">
 
 ```rust
 {{#rustdoc_include ../listings/ch17-async-await/listing-17-13/src/main.rs:here}}
 ```
 
-<figcaption>示例 17-13：在 async 程式碼塊中使用多個生產者</figcaption>
-
-</figure>
+</Listing>
 
 首先，我們克隆 `tx`，在第一個 async 程式碼塊外創建出 `tx1`。然後像之前處理 `tx` 那樣，把 `tx1` move 進這個程式碼塊裡。隨後，我們再把原始的 `tx` move 進一個*新的* async 程式碼塊，在那裡以稍慢一點的節奏繼續傳送更多訊息。這裡我們把這個新 async 程式碼塊放在接收訊息的 async 程式碼塊後面，不過放在前面也同樣可以。關鍵在於 future 被等待的順序，而不是它們被建立的順序。
 

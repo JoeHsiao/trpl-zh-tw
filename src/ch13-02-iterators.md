@@ -6,21 +6,25 @@
 
 在 Rust 中，迭代器是**惰性的**（*lazy*），這意味著在呼叫消費迭代器的方法之前不會執行任何操作。例如，示例 13-10 中的程式碼透過呼叫定義於 `Vec<T>` 上的 `iter` 方法在一個 vector `v1` 上建立了一個迭代器。這段程式碼本身並沒有執行任何有用的操作。
 
+<Listing number="13-10" file-name="src/main.rs" caption="建立一個迭代器">
+
 ```rust
 {{#rustdoc_include ../listings/ch13-functional-features/listing-13-10/src/main.rs:here}}
 ```
 
-<span class="caption">示例 13-10：建立一個迭代器</span>
+</Listing>
 
 迭代器被儲存在 `v1_iter` 變數中。一旦建立迭代器之後，可以選擇用多種方式利用它。在第三章的示例 3-5 中，我們使用 `for` 迴圈來遍歷一個數組並在每一個項上執行了一些程式碼。在底層它隱式地建立並接著消費了一個迭代器，不過直到現在我們都一筆帶過了它具體是如何工作的。
 
 示例 13-11 中的例子將迭代器的建立和 `for` 迴圈中的使用分開。當 `for` 迴圈使用 `v1_iter` 中的迭代器時，迭代器中的每一個元素都會用於迴圈的一次迭代，並打印出每個值。
 
+<Listing number="13-11" file-name="src/main.rs" caption="在一個 `for` 迴圈中使用迭代器">
+
 ```rust
 {{#rustdoc_include ../listings/ch13-functional-features/listing-13-11/src/main.rs:here}}
 ```
 
-<span class="caption">示例 13-11：在一個 `for` 迴圈中使用迭代器</span>
+</Listing>
 
 在標準庫中沒有提供迭代器的語言中，我們可能會使用一個從 0 開始索引的變數，使用這個變數索引 vector 中的值，並迴圈增加其值直到達到 vector 中的元素總量，以實現相同的功能。
 
@@ -46,13 +50,13 @@ pub trait Iterator {
 
 可以直接呼叫迭代器的 `next` 方法；示例 13-12 展示了對由 vector 建立的迭代器重複呼叫 `next` 方法時返回的值。
 
-<span class="filename">檔名：src/lib.rs</span>
+<Listing number="13-12" file-name="src/lib.rs" caption="在迭代器上（直接）呼叫 `next` 方法">
 
 ```rust,noplayground
 {{#rustdoc_include ../listings/ch13-functional-features/listing-13-12/src/lib.rs:here}}
 ```
 
-<span class="caption">示例 13-12：在迭代器上（直接）呼叫 `next` 方法</span>
+</Listing>
 
 注意我們需要將 `v1_iter` 宣告為可變的：在迭代器上呼叫 `next` 方法會改變迭代器內部的狀態，該狀態用於跟蹤迭代器在序列中的位置。換句話說，程式碼**消費**（consume）了，或者說用盡了迭代器。每一次 `next` 呼叫都會從迭代器中消費一個項。使用 `for` 迴圈時無需使 `v1_iter` 可變因為 `for` 迴圈會獲取 `v1_iter` 的所有權並在後臺使 `v1_iter` 可變。
 
@@ -64,13 +68,13 @@ pub trait Iterator {
 
 這些呼叫 `next` 方法的方法被稱為**消費介面卡**（*consuming adaptors*），因為呼叫它們會消耗迭代器。一個消費介面卡的例子是 `sum` 方法，這個方法獲取迭代器的所有權並反覆呼叫 `next` 來遍歷迭代器，從而消費迭代器。在遍歷過程中，它將每個項累加到一個執行時總和中，並在迭代完成時返回這個總和。示例 13-13 有一個展示 `sum` 方法使用的測試：
 
-<span class="filename">檔名：src/lib.rs</span>
+<Listing number="13-13" file-name="src/lib.rs" caption="呼叫 `sum` 方法獲取迭代器所有項的總和">
 
 ```rust,noplayground
 {{#rustdoc_include ../listings/ch13-functional-features/listing-13-13/src/lib.rs:here}}
 ```
 
-<span class="caption">示例 13-13：呼叫 `sum` 方法獲取迭代器所有項的總和</span>
+</Listing>
 
 呼叫 `sum` 之後不再允許使用 `v1_iter` 因為呼叫 `sum` 時它會獲取迭代器的所有權。
 
@@ -80,13 +84,13 @@ pub trait Iterator {
 
 示例 13-14 展示了一個呼叫迭代器介面卡方法 `map` 的例子，該方法使用一個閉包對每個元素進行操作。`map` 方法返回一個新的迭代器，該迭代器生成經過修改的元素。這裡的閉包建立了一個新的迭代器，其中 vector 中的每個元素都被加 1。
 
-<span class="filename">檔名：src/main.rs</span>
+<Listing number="13-14" file-name="src/main.rs" caption="呼叫迭代器介面卡 `map` 來建立一個新迭代器">
 
 ```rust,not_desired_behavior
 {{#rustdoc_include ../listings/ch13-functional-features/listing-13-14/src/main.rs:here}}
 ```
 
-<span class="caption">示例 13-14：呼叫迭代器介面卡 `map` 來建立一個新迭代器</span>
+</Listing>
 
 不過這些程式碼會產生一個警告：
 
@@ -100,13 +104,13 @@ pub trait Iterator {
 
 在示例 13-15 中，我們將遍歷由 `map` 呼叫生成的迭代器結果收集到一個 vector 中。這個 vector 將包含原始 vector 中每個元素加 1 的結果。
 
-<span class="filename">檔名：src/main.rs</span>
+<Listing number="13-15" file-name="src/main.rs" caption="呼叫 `map` 方法建立一個新迭代器，接著呼叫 `collect` 方法消費新迭代器並建立一個 vector">
 
 ```rust
 {{#rustdoc_include ../listings/ch13-functional-features/listing-13-15/src/main.rs:here}}
 ```
 
-<span class="caption">示例 13-15：呼叫 `map` 方法建立一個新迭代器，接著呼叫 `collect` 方法消費新迭代器並建立一個 vector</span>
+</Listing>
 
 由於 `map` 接受一個閉包，因此我們可以指定希望在每個元素上執行的任何操作。這是一個很好的例子，展示瞭如何透過閉包來自定義某些行為，同時複用 `Iterator` trait 提供的迭代行為。
 
@@ -122,13 +126,13 @@ pub trait Iterator {
 
 示例 13-16 中使用 `filter` 和一個捕獲環境中變數 `shoe_size` 的閉包來遍歷一個 `Shoe` 結構體集合。它只會返回指定鞋碼的鞋子。
 
-<span class="filename">檔名：src/lib.rs</span>
+<Listing number="13-16" file-name="src/lib.rs" caption="使用 `filter` 方法和一個捕獲 `shoe_size` 的閉包">
 
 ```rust,noplayground
 {{#rustdoc_include ../listings/ch13-functional-features/listing-13-16/src/lib.rs}}
 ```
 
-<span class="caption">示例 13-16：使用 `filter` 方法和一個捕獲 `shoe_size` 的閉包</span>
+</Listing>
 
 `shoes_in_size` 函式獲取一個鞋子 vector 的所有權和一個鞋碼作為引數。它返回一個只包含指定鞋碼的鞋子的 vector。
 

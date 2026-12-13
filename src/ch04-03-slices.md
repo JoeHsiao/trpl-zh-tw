@@ -2,7 +2,7 @@
 
 [ch04-03-slices.md](https://github.com/rust-lang/book/blob/8a6130451b0817ead5c2522ce641dcb0f11a8571/src/ch04-03-slices.md)
 
-**切片**（*slice*）允許你引用集合中一段連續的元素序列，而不用引用整個集合。slice 是一種引用，所以它不擁有所有權。
+**切片**（*slice*）讓你可以引用[集合](ch08-00-common-collections.md)中一段連續的元素。slice 是一種引用，因此不擁有這些元素的所有權。
 
 這裡有一個程式設計小習題：編寫一個函式，接收一個由空格分隔單詞的字串，並返回它在該字串中找到的第一個單詞。如果函式在該字串中沒有找到空格，那麼整個字串就是一個單詞，因此應該返回整個字串。
 
@@ -16,13 +16,13 @@ fn first_word(s: &String) -> ?
 
 `first_word` 函式有一個 `&String` 型別的引數。因為我們不需要所有權，所以這沒有問題。不過應該返回什麼呢？我們其實沒有辦法真正表示字串的**一部分**。不過，我們可以返回單詞結尾的索引，也就是空格所在的位置。試試示例 4-7 中的程式碼。
 
-<span class="filename">檔名：src/main.rs</span>
+<Listing number="4-7" file-name="src/main.rs" caption="`first_word` 函式返回 `String` 引數的一個位元組索引值">
 
 ```rust
 {{#rustdoc_include ../listings/ch04-understanding-ownership/listing-04-07/src/main.rs:here}}
 ```
 
-<span class="caption">示例 4-7：`first_word` 函式返回 `String` 引數的一個位元組索引值</span>
+</Listing>
 
 因為我們需要逐個檢查 `String` 中的元素是否為空格，所以要用 `as_bytes` 方法把 `String` 轉換成位元組陣列。
 
@@ -48,13 +48,13 @@ fn first_word(s: &String) -> ?
 
 現在有了一個找到字串中第一個單詞結尾索引的方法，不過這有一個問題。我們返回了一個獨立的 `usize`，不過它只在 `&String` 的上下文中才是一個有意義的數字。換句話說，因為它是一個與 `String` 相分離的值，無法保證將來它仍然有效。考慮一下示例 4-8 中使用了示例 4-7 中 `first_word` 函式的程式。
 
-<span class="filename">檔名：src/main.rs</span>
+<Listing number="4-8" file-name="src/main.rs" caption="儲存 `first_word` 函式呼叫的返回值並接著改變 `String` 的內容">
 
 ```rust
 {{#rustdoc_include ../listings/ch04-understanding-ownership/listing-04-08/src/main.rs:here}}
 ```
 
-<span class="caption">示例 4-8：儲存 `first_word` 函式呼叫的返回值並接著改變 `String` 的內容</span>
+</Listing>
 
 這個程式編譯時不會報任何錯誤，而且即使在呼叫 `s.clear()` 之後再使用 `word`，也同樣不會報錯。因為 `word` 和 `s` 的狀態完全沒有關聯，所以 `word` 仍然包含值 `5`。我們可以嘗試用這個值 `5` 從變數 `s` 中提取第一個單詞，但這會出 bug，因為在把 `5` 儲存進 `word` 之後，`s` 的內容已經變了。
 
@@ -80,11 +80,7 @@ fn second_word(s: &String) -> (usize, usize) {
 
 圖 4-7 給出了示意圖。
 
-<img alt="Three tables: a table representing the stack data of s, which points
-to the byte at index 0 in a table of the string data &quot;hello world&quot; on
-the heap. The third table rep-resents the stack data of the slice world, which
-has a length value of 5 and points to byte 6 of the heap data table."
-src="img/trpl04-07.svg" class="center" style="width: 50%;" />
+<img alt="s 指向堆上字串 hello world 中索引為 0 的位元組。切片 world 指向同一字串中索引為 6 的位元組，長度為 5 個位元組。" src="img/trpl04-07.svg" class="center" style="width: 50%;" />
 
 <span class="caption">圖 4-7：引用了部分 `String` 的字串 slice</span>
 
@@ -119,15 +115,17 @@ let slice = &s[0..len];
 let slice = &s[..];
 ```
 
-> 注意：字串 slice range 的索引必須位於有效的 UTF-8 字元邊界內，如果嘗試從一個多位元組字元的中間位置建立字串 slice，則程式將會因錯誤而退出。
+> 注意：字串 slice 的起止索引都必須落在有效的 UTF-8 字元邊界上。如果索引落在一個多位元組字元的中間，使用範圍索引建立字串 slice 時就會 panic。
 
 有了這些知識之後，讓我們重寫 `first_word`，讓它返回一個 slice。“字串 slice” 的型別寫作 `&str`：
 
-<span class="filename">檔名：src/main.rs</span>
+<Listing file-name="src/main.rs">
 
 ```rust
 {{#rustdoc_include ../listings/ch04-understanding-ownership/no-listing-18-first-word-slice/src/main.rs:here}}
 ```
+
+</Listing>
 
 我們使用跟示例 4-7 相同的方式獲取單詞結尾的索引，透過尋找第一個出現的空格。當找到一個空格，我們返回一個字串 slice，它使用字串的開始和空格的索引作為開始和結束的索引。
 
@@ -141,11 +139,13 @@ fn second_word(s: &String) -> &str {
 
 現在我們有了一個更直觀、也更不容易出錯的 API，因為編譯器會確保指向 `String` 的引用始終有效。還記得示例 4-8 裡的那個 bug 嗎？我們先拿到了第一個單詞結尾的索引，然後又清空了字串，於是索引失效了。那段程式碼在邏輯上是錯的，但當時卻不會直接報錯。問題會在之後你嘗試對一個已被清空的字串繼續使用那個索引時才暴露出來。slice 讓這種 bug 不再可能發生，並且會更早告訴我們程式碼出了問題。使用 slice 版本的 `first_word` 會得到一個編譯時錯誤：
 
-<span class="filename">檔名：src/main.rs</span>
+<Listing file-name="src/main.rs">
 
 ```rust,ignore,does_not_compile
 {{#rustdoc_include ../listings/ch04-understanding-ownership/no-listing-19-slice-error/src/main.rs:here}}
 ```
+
+</Listing>
 
 這裡是編譯錯誤：
 
@@ -177,19 +177,23 @@ fn first_word(s: &String) -> &str {
 
 而更有經驗的 Rustacean 會編寫出示例 4-9 中的簽名，因為它使得可以對 `&String` 值和 `&str` 值使用相同的函式：
 
+<Listing number="4-9" caption="透過將 `s` 引數的型別改為字串 slice 來改進 `first_word` 函式">
+
 ```rust,ignore
 {{#rustdoc_include ../listings/ch04-understanding-ownership/listing-04-09/src/main.rs:here}}
 ```
 
-<span class="caption">示例 4-9: 透過將 `s` 引數的型別改為字串 slice 來改進 `first_word` 函式</span>
+</Listing>
 
 如果我們有一個字串 slice，就可以直接把它傳進去。如果我們有一個 `String`，也可以傳入整個 `String` 的 slice，或者傳入對 `String` 的引用。這種靈活性利用了 *deref coercions*，也就是我們會在[“在函式和方法中使用 Deref 強制轉換”][deref-coercions]一節中講到的特性。把函式引數定義為字串 slice，而不是 `String` 的引用，會讓我們的 API 更通用、更有用，而且不會損失任何功能：
 
-<span class="filename">檔名：src/main.rs</span>
+<Listing file-name="src/main.rs">
 
 ```rust
 {{#rustdoc_include ../listings/ch04-understanding-ownership/listing-04-09/src/main.rs:usage}}
 ```
+
+</Listing>
 
 ### 其他型別的 slice
 

@@ -10,13 +10,13 @@
 
 首先我們希望增加一個新函式 `search_case_insensitive`，並將會在環境變數有值時呼叫它。這裡將繼續遵循 TDD 過程，其第一步是再次編寫一個失敗測試。我們將為新的大小寫不敏感搜尋函式新增一個測試函式，並將老的測試函式從 `one_result` 改名為 `case_sensitive` 來更清楚的表明這兩個測試的區別，如示例 12-20 所示：
 
-<span class="filename">檔名：src/lib.rs</span>
+<Listing number="12-20" file-name="src/lib.rs" caption="為準備新增的大小寫不敏感函式新增失敗測試">
 
 ```rust,ignore,does_not_compile
 {{#rustdoc_include ../listings/ch12-an-io-project/listing-12-20/src/lib.rs:here}}
 ```
 
-<span class="caption">示例 12-20：為準備新增的大小寫不敏感函式新增失敗測試</span>
+</Listing>
 
 注意我們也改變了老測試中 `contents` 的值。還新增了一個含有文字 `"Duct tape."` 的行，它有一個大寫的 D，這在大小寫敏感搜尋時不應該匹配 `"duct"`。我們修改這個測試以確保不會意外破壞已經實現的大小寫敏感搜尋功能；這個測試現在應該能透過並在處理大小寫不敏感搜尋時應該能一直透過。
 
@@ -26,13 +26,13 @@
 
 `search_case_insensitive` 函式，如示例 12-21 所示，將與 `search` 函式基本相同。唯一的區別是它會將 `query` 變數和每一 `line` 都變為小寫，這樣不管輸入引數是大寫還是小寫，在檢查該行是否包含查詢字串時都會是小寫。
 
-<span class="filename">檔名：src/lib.rs</span>
+<Listing number="12-21" file-name="src/lib.rs" caption="定義 `search_case_insensitive` 函式，它在比較查詢和每一行之前將它們都轉換為小寫">
 
 ```rust,noplayground
 {{#rustdoc_include ../listings/ch12-an-io-project/listing-12-21/src/lib.rs:here}}
 ```
 
-<span class="caption">示例 12-21：定義 `search_case_insensitive` 函式，它在比較查詢和每一行之前將它們都轉換為小寫</span>
+</Listing>
 
 首先我們將 `query` 字串轉換為小寫，並將其覆蓋到同名的變數中，遮蔽原來的 `query`。對查詢字串呼叫 `to_lowercase` 是必需的，這樣不管使用者的查詢是 `"rust"`、`"RUST"`、`"Rust"` 或者 `"rUsT"`，我們都將其當作 `"rust"` 處理並對大小寫不敏感。雖然 `to_lowercase` 可以處理基本的 Unicode，但它不是 100% 準確。如果編寫真實的程式的話，我們還需多做一些工作，不過這一部分是關於環境變數而不是 Unicode 的，所以這樣就夠了。
 
@@ -56,23 +56,23 @@
 
 這裡增加了 `ignore_case` 欄位來存放一個布林值。接著我們需要 `run` 函式檢查 `ignore_case` 欄位的值，並用它來決定是否呼叫 `search` 函式或 `search_case_insensitive` 函式，如示例 12-22 所示。注意這還不能編譯：
 
-<span class="filename">檔名：src/main.rs</span>
+<Listing number="12-22" file-name="src/main.rs" caption="根據 `config.ignore_case` 的值呼叫 `search` 或 `search_case_insensitive`">
 
 ```rust,ignore,does_not_compile
 {{#rustdoc_include ../listings/ch12-an-io-project/listing-12-22/src/main.rs:there}}
 ```
 
-<span class="caption">示例 12-22：根據 `config.ignore_case` 的值呼叫 `search` 或 `search_case_insensitive`</span>
+</Listing>
 
 最後需要實際檢查環境變數。處理環境變數的函式位於標準庫的 `env` 模組中，而這個模組已經在 *src/main.rs* 頂部被引入了作用域。接著使用 `env` 模組的 `var` 方法來檢查一個叫做 `IGNORE_CASE` 的環境變數，如示例 12-23 所示：
 
-<span class="filename">檔名：src/main.rs</span>
+<Listing number="12-23" file-name="src/main.rs" caption="檢查叫做 `IGNORE_CASE` 的環境變數">
 
 ```rust,ignore,noplayground
 {{#rustdoc_include ../listings/ch12-an-io-project/listing-12-23/src/main.rs:here}}
 ```
 
-<span class="caption">示例 12-23：檢查叫做 `IGNORE_CASE` 的環境變數</span>
+</Listing>
 
 這裡建立了一個新變數 `ignore_case`。為了設定它的值，需要呼叫 `env::var` 函式，並把環境變數 `IGNORE_CASE` 的名字傳給它。`env::var` 返回一個 `Result`：如果環境變數被設定成任意值，就返回包含該值的成功 `Ok` 變體；如果環境變數沒有被設定，就返回 `Err` 變體。
 

@@ -10,13 +10,13 @@
 
 讓我們把前面實現的獲取一個 `Rectangle` 例項作為引數的 `area` 函式，改寫成一個定義於 `Rectangle` 結構體上的 `area` 方法，如示例 5-13 所示：
 
-<span class="filename">檔名：src/main.rs</span>
+<Listing number="5-13" file-name="src/main.rs" caption="在 `Rectangle` 結構體上定義 `area` 方法">
 
 ```rust
 {{#rustdoc_include ../listings/ch05-using-structs-to-structure-related-data/listing-05-13/src/main.rs}}
 ```
 
-<span class="caption">示例 5-13：在 `Rectangle` 結構體上定義 `area` 方法</span>
+</Listing>
 
 為了使函式定義於 `Rectangle` 的上下文中，我們開始了一個 `impl` 塊（`impl` 是 *implementation* 的縮寫），這個 `impl` 塊中的所有內容都將與 `Rectangle` 型別相關聯。接著將 `area` 函式移動到 `impl` 大括號中，並將簽名中的第一個（在這裡也是唯一一個）引數和函式體中其他地方的對應引數改成 `self`。然後在 `main` 中將我們先前呼叫 `area` 方法並傳遞 `rect1` 作為引數的地方，改成使用 **方法語法**（*method syntax*）在 `Rectangle` 例項上呼叫 `area` 方法。方法語法獲取一個例項並加上一個點號，後跟方法名、圓括號以及任何引數。
 
@@ -28,11 +28,13 @@
 
 請注意，我們可以選擇讓方法與結構體中的某個欄位同名。例如，我們可以在 `Rectangle` 上定義一個也叫做 `width` 的方法：
 
-<span class="filename">檔名：src/main.rs</span>
+<Listing file-name="src/main.rs">
 
 ```rust
 {{#rustdoc_include ../listings/ch05-using-structs-to-structure-related-data/no-listing-06-method-field-interaction/src/main.rs:here}}
 ```
+
+</Listing>
 
 在這裡，我們選擇讓 `width` 方法在例項的 `width` 欄位的值大於 `0` 時返回 `true`，等於 `0` 時則返回 `false`：我們可以出於任何目的，在同名的方法中使用同名的欄位。在 `main` 中，當我們在 `rect1.width` 後面加上括號時。Rust 知道我們指的是方法 `width`。當我們不使用圓括號時，Rust 知道我們指的是欄位 `width`。
 
@@ -73,13 +75,13 @@
 
 讓我們透過實現 `Rectangle` 結構體上的另一方法來練習使用方法。這回，我們讓一個 `Rectangle` 的例項獲取另一個 `Rectangle` 例項，如果 `self` （第一個 `Rectangle`）能完全包含第二個長方形則返回 `true`；否則返回 `false`。一旦我們定義了 `can_hold` 方法，就可以編寫示例 5-14 中的程式碼。
 
-<span class="filename">檔名：src/main.rs</span>
+<Listing number="5-14" file-name="src/main.rs" caption="使用還未實現的 `can_hold` 方法">
 
 ```rust,ignore
 {{#rustdoc_include ../listings/ch05-using-structs-to-structure-related-data/listing-05-14/src/main.rs}}
 ```
 
-<span class="caption">示例 5-14：使用還未實現的 `can_hold` 方法</span>
+</Listing>
 
 同時我們希望看到如下輸出，因為 `rect2` 的兩個維度都小於 `rect1`，而 `rect3` 比 `rect1` 要寬：
 
@@ -90,13 +92,13 @@ Can rect1 hold rect3? false
 
 因為我們想定義一個方法，所以它應該位於 `impl Rectangle` 塊中。方法名是 `can_hold`，並且它會獲取另一個 `Rectangle` 的不可變借用作為引數。透過觀察呼叫方法的程式碼可以看出引數是什麼型別的：`rect1.can_hold(&rect2)` 傳入了 `&rect2`，它是一個 `Rectangle` 的例項 `rect2` 的不可變借用。這是可以理解的，因為我們只需要讀取 `rect2`（而不是寫入，這意味著我們需要一個不可變借用），而且希望 `main` 保持 `rect2` 的所有權，這樣就可以在呼叫這個方法後繼續使用它。`can_hold` 的返回值是一個布林值，其實現會分別檢查 `self` 的寬高是否都大於另一個 `Rectangle`。讓我們在示例 5-13 的 `impl` 塊中增加這個新的 `can_hold` 方法，如示例 5-15 所示：
 
-<span class="filename">檔名：src/main.rs</span>
+<Listing number="5-15" file-name="src/main.rs" caption="在 `Rectangle` 上實現 `can_hold` 方法，它獲取另一個 `Rectangle` 例項作為引數">
 
 ```rust
 {{#rustdoc_include ../listings/ch05-using-structs-to-structure-related-data/listing-05-15/src/main.rs:here}}
 ```
 
-<span class="caption">示例 5-15：在 `Rectangle` 上實現 `can_hold` 方法，它獲取另一個 `Rectangle` 例項作為引數</span>
+</Listing>
 
 如果結合示例 5-14 的 `main` 函式來執行，就會看到期望的輸出。在方法簽名中，可以在 `self` 後增加多個引數，而且這些引數就像函式中的引數一樣工作。
 
@@ -120,11 +122,13 @@ Can rect1 hold rect3? false
 
 每個結構體都允許擁有多個 `impl` 塊。例如，示例 5-15 中的程式碼等同於示例 5-16 中所示的程式碼，但後者每個方法有其自己的 `impl` 塊。
 
+<Listing number="5-16" caption="使用多個 `impl` 塊重寫示例 5-15">
+
 ```rust
 {{#rustdoc_include ../listings/ch05-using-structs-to-structure-related-data/listing-05-16/src/main.rs:here}}
 ```
 
-<span class="caption">示例 5-16：使用多個 `impl` 塊重寫示例 5-15</span>
+</Listing>
 
 這裡沒有理由將這些方法分散在多個 `impl` 塊中，不過這是有效的語法。第十章討論泛型和 trait 時會看到實用的多 `impl` 塊的用例。
 

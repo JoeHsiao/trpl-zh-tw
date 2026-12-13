@@ -8,25 +8,25 @@ Rust 的記憶體安全性保證使其難以意外地製造永遠也不會被清
 
 讓我們看看引用迴圈可能是如何發生的，以及如何避免它。先從示例 15-25 中 `List` 列舉和 `tail` 方法的定義開始：
 
-<span class="filename">檔名：src/main.rs</span>
+<Listing number="15-25" file-name="src/main.rs" caption="一個持有 `RefCell<T>` 的 cons list 定義，這樣我們就能修改 `Cons` 變體所引用的內容">
 
 ```rust
 {{#rustdoc_include ../listings/ch15-smart-pointers/listing-15-25/src/main.rs:here}}
 ```
 
-<span class="caption">示例 15-25：一個持有 `RefCell<T>` 的 cons list 定義，這樣我們就能修改 `Cons` 變體所引用的內容</span>
+</Listing>
 
 這裡採用了示例 15-5 中 `List` 定義的另一種變體。現在 `Cons` 變體的第二個元素是 `RefCell<Rc<List>>`，這意味著不同於像示例 15-24 那樣能夠修改 `i32` 的值，我們希望能夠修改 `Cons` 變體所指向的 `List`。這裡還增加了一個 `tail` 方法來方便我們在有 `Cons` 變體的時候訪問其第二項。
 
 在示例 15-26 中，我們添加了一個 `main` 函式，它使用了示例 15-25 中的定義。這段程式碼會先在 `a` 中建立一個列表，再建立一個指向 `a` 中列表的 `b` 列表。然後，它會修改 `a` 中的列表，使其指向 `b`，從而建立一個引用迴圈。沿途加入的 `println!` 語句會展示這一過程中不同位置的引用計數。
 
-<span class="filename">檔案：src/main.rs</span>
+<Listing number="15-26" file-name="src/main.rs" caption="建立兩個彼此互相指向的 `List` 值，從而形成引用迴圈">
 
 ```rust
 {{#rustdoc_include ../listings/ch15-smart-pointers/listing-15-26/src/main.rs:here}}
 ```
 
-<span class="caption">示例 15-26：建立兩個彼此互相指向的 `List` 值，從而形成引用迴圈</span>
+</Listing>
 
 我們在變數 `a` 中建立了一個 `Rc<List>` 例項，它持有一個值為 `5, Nil` 的 `List`。接著，又在變數 `b` 中建立了另一個 `Rc<List>` 例項，它持有一個值為 `10`、並指向 `a` 中列表的 `List`。
 
@@ -40,9 +40,9 @@ Rust 的記憶體安全性保證使其難以意外地製造永遠也不會被清
 
 我們可以看到，當把 `a` 中的列表改為指向 `b` 之後，`a` 和 `b` 中 `Rc<List>` 例項的引用計數都變成了 2。在 `main` 結束時，Rust 會先丟棄變數 `b`，這會使 `b` 中那個 `Rc<List>` 例項的引用計數從 2 減到 1。由於引用計數不是 0，所以此時分配在堆上的記憶體不會被丟棄。然後，Rust 再丟棄 `a`，這會使 `a` 中那個 `Rc<List>` 例項的引用計數也從 2 減到 1。這個例項的記憶體同樣無法被清理，因為另一個 `Rc<List>` 例項仍然引用著它。分配給這些列表的記憶體將會永遠留在那裡而不會被回收。為了更直觀地展示這個引用迴圈，我們建立了圖 15-4 所示的示意圖：
 
-<img alt="Reference cycle of lists" src="img/trpl15-04.svg" class="center" />
+<img alt="列表 a 的尾部指向列表 b，列表 b 的尾部又指回列表 a。" src="img/trpl15-04.svg" class="center" />
 
-<span class="caption">圖 15-4：列表 `a` 和 `b` 彼此互相指向，從而形成引用迴圈</span>
+<span class="caption">圖 15-4：列表 `a` 和 `b` 相互指向，形成引用迴圈</span>
 
 如果取消最後 `println!` 的註釋並執行程式，Rust 會嘗試打印出 `a` 指向 `b` 指向 `a` 這樣的迴圈直到棧溢位。
 
@@ -51,6 +51,8 @@ Rust 的記憶體安全性保證使其難以意外地製造永遠也不會被清
 建立引用迴圈並不容易，但也不是不可能。如果你有包含 `Rc<T>` 的 `RefCell<T>` 值或類似的巢狀結合了內部可變性和引用計數的型別，請務必小心確保你沒有形成一個引用迴圈；你無法指望 Rust 幫你捕獲它們。建立引用迴圈是一個程式上的邏輯 bug，你應該使用自動化測試、程式碼評審和其他軟體開發最佳實踐來使其最小化。
 
 另一個解決方案是重新組織資料結構，使得一部分引用擁有所有權而另一部分沒有。換句話說，迴圈將由一些擁有所有權的關係和一些無所有權的關係組成，只有所有權關係才能影響值是否可以被丟棄。在示例 15-25 中，我們總是希望 `Cons` 變體擁有其列表，所以重新組織資料結構是不可能的。讓我們看看一個由父節點和子節點構成的圖的例子，觀察何時是使用無所有權的關係來避免引用迴圈的合適時機。
+
+<a id="preventing-reference-cycles-turning-an-rct-into-a-weakt"></a>
 
 ### 使用 `Weak<T>` 防止引用迴圈
 
@@ -61,6 +63,8 @@ Rust 的記憶體安全性保證使其難以意外地製造永遠也不會被清
 因為 `Weak<T>` 引用的值可能已經被丟棄了，為了使用 `Weak<T>` 所指向的值，我們必須確保其值仍然有效。為此可以呼叫 `Weak<T>` 例項的 `upgrade` 方法，這會返回 `Option<Rc<T>>`。如果 `Rc<T>` 值還未被丟棄，則結果是 `Some`；如果 `Rc<T>` 已被丟棄，則結果是 `None`。因為 `upgrade` 返回一個 `Option<Rc<T>>`，Rust 會確保處理 `Some` 和 `None` 的情況，所以它不會返回無效指標。
 
 作為示例，我們不再使用只知道下一個元素的列表，而是建立一個既知道子節點又知道父節點的樹結構。
+
+<a id="creating-a-tree-data-structure-a-node-with-child-nodes"></a>
 
 #### 建立樹形資料結構
 
@@ -76,13 +80,13 @@ Rust 的記憶體安全性保證使其難以意外地製造永遠也不會被清
 
 接下來，使用此結構體定義來建立一個叫做 `leaf` 的帶有值 `3` 且沒有子節點的 `Node` 例項，和另一個帶有值 5 並以 `leaf` 作為子節點的例項 `branch`，如示例 15-27 所示：
 
-<span class="filename">檔名：src/main.rs</span>
+<Listing number="15-27" file-name="src/main.rs" caption="建立沒有子節點的 `leaf` 節點和以 `leaf` 作為子節點的 `branch` 節點">
 
 ```rust
 {{#rustdoc_include ../listings/ch15-smart-pointers/listing-15-27/src/main.rs:there}}
 ```
 
-<span class="caption">示例 15-27：建立沒有子節點的 `leaf` 節點和以 `leaf` 作為子節點的 `branch` 節點</span>
+</Listing>
 
 這裡克隆了 `leaf` 中的 `Rc<Node>` 並儲存在 `branch` 中，這意味著 `leaf` 中的 `Node` 現在有兩個所有者：`leaf` 和 `branch`。可以透過 `branch.children` 從 `branch` 中獲得 `leaf`，不過無法從 `leaf` 得到 `branch`。`leaf` 沒有到 `branch` 的引用且並不知道它們相互關聯。我們希望 `leaf` 知道 `branch` 是其父節點。接下來我們會這麼做。
 
@@ -102,13 +106,13 @@ Rust 的記憶體安全性保證使其難以意外地製造永遠也不會被清
 
 這樣，一個節點就能夠引用其父節點，但不擁有其父節點。在示例 15-28 中，我們更新 `main` 來使用新定義以便 `leaf` 節點可以透過 `branch` 引用其父節點：
 
-<span class="filename">檔名：src/main.rs</span>
+<Listing number="15-28" file-name="src/main.rs" caption="一個 `leaf` 節點，其擁有指向其父節點 `branch` 的弱引用">
 
 ```rust
 {{#rustdoc_include ../listings/ch15-smart-pointers/listing-15-28/src/main.rs:there}}
 ```
 
-<span class="caption">示例 15-28：一個 `leaf` 節點，其擁有指向其父節點 `branch` 的弱引用</span>
+</Listing>
 
 建立 `leaf` 節點類似於示例 15-27，除了 `parent` 欄位有所不同：`leaf` 開始時沒有父節點，所以我們新建了一個空的 `Weak<Node>` 引用例項。
 
@@ -134,13 +138,13 @@ children: RefCell { value: [] } }] } })
 
 讓我們透過建立了一個新的內部作用域並將 `branch` 的建立放入其中，來觀察 `Rc<Node>` 例項的 `strong_count` 和 `weak_count` 值的變化。這會展示當 `branch` 建立和離開作用域被丟棄時會發生什麼。這些修改如示例 15-29 所示：
 
-<span class="filename">檔名：src/main.rs</span>
+<Listing number="15-29" file-name="src/main.rs" caption="在內部作用域建立 `branch` 並檢查其強弱引用計數">
 
 ```rust
 {{#rustdoc_include ../listings/ch15-smart-pointers/listing-15-29/src/main.rs:here}}
 ```
 
-<span class="caption">示例 15-29：在內部作用域建立 `branch` 並檢查其強弱引用計數</span>
+</Listing>
 
 一旦建立了 `leaf`，其 `Rc<Node>` 的強引用計數為 1，弱引用計數為 0。在內部作用域中建立了 `branch` 並與 `leaf` 相關聯，此時 `branch` 中 `Rc<Node>` 的強引用計數為 1，弱引用計數為 1（因為 `leaf.parent` 透過 `Weak<Node>` 指向 `branch`）。這裡 `leaf` 的強引用計數為 2，因為現在 `branch` 的 `branch.children` 中儲存了 `leaf` 的 `Rc<Node>` 的複製，不過弱引用計數仍然為 0。
 

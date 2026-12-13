@@ -75,13 +75,13 @@ Rust 程式碼中的函式名和變數名通常使用 *snake case* 風格。在 
 
 實際上，我們已經使用過語句和表示式。使用 `let` 關鍵字建立變數並繫結一個值是一個語句。在示例 3-1 中，`let y = 6;` 是一個語句。
 
-<span class="filename">檔名：src/main.rs</span>
+<Listing number="3-1" file-name="src/main.rs" caption="包含一個語句的 `main` 函式定義">
 
 ```rust
 {{#rustdoc_include ../listings/ch03-common-programming-concepts/listing-03-01/src/main.rs}}
 ```
 
-<span class="caption">示例 3-1：包含一個語句的 `main` 函式定義</span>
+</Listing>
 
 函式定義本身也是語句，因此前面的整個例子本身也是一條語句。（不過，正如我們稍後會看到的，**呼叫**函式並不是語句。）
 

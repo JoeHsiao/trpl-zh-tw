@@ -19,19 +19,21 @@
 
 任何其他對博文的修改嘗試都不會生效。例如，如果嘗試在請求稽核之前透過一個草稿博文，博文應該保持未釋出的狀態。
 
+<a id="a-traditional-object-oriented-attempt"></a>
+
 ### 嘗試採用傳統的面向物件風格
 
 實現同一個問題的程式碼組織方式有無窮多種，而且各自都有不同取捨。本節的實現更偏向一種傳統的面向物件風格：在 Rust 裡當然可以這樣寫，但它並沒有利用 Rust 的某些優勢。稍後我們會展示另一種仍然使用面向物件設計模式、但結構上對有面向物件經驗的程式設計師來說可能不那麼熟悉的做法。透過比較這兩種方案，我們就能體會到：以不同於其他語言的方式來設計 Rust 程式碼，會帶來怎樣的權衡。
 
 示例 18-11 展示這個工作流的程式碼形式：這是一個我們將要在一個叫做 `blog` 的庫 crate 中實現的 API 的示例。這段程式碼還不能編譯，因為還未實現 `blog` crate。
 
-<span class="filename">檔名：src/main.rs</span>
+<Listing number="18-11" file-name="src/main.rs" caption="展示了 `blog` crate 期望行為的程式碼">
 
 ```rust,ignore,does_not_compile
 {{#rustdoc_include ../listings/ch18-oop/listing-18-11/src/main.rs:all}}
 ```
 
-<span class="caption">示例 18-11: 展示了 `blog` crate 期望行為的程式碼</span>
+</Listing>
 
 我們希望允許使用者使用 `Post::new` 建立一個新的博文草稿。也希望能在草稿階段為博文編寫一些文字。如果在審批之前嘗試立刻獲取博文的內容，不應該獲取到任何文字因為博文仍然是草稿。出於演示目的我們在程式碼中添加了 `assert_eq!`。一個好的單元測試將是斷言草稿博文的 `content` 方法返回空字串，不過我們並不準備為這個例子編寫單元測試。
 
@@ -39,19 +41,21 @@
 
 注意我們與 crate 互動的唯一的型別是 `Post`。這個型別會使用狀態模式並會存放處於三種博文所可能的狀態之一的值 —— 草稿，稽核和釋出。狀態上的改變由 `Post` 型別內部進行管理。狀態依庫使用者對 `Post` 例項呼叫的方法而改變，但是不能直接管理狀態變化。這也意味著使用者不會在狀態上犯錯，比如在過審前釋出博文。
 
+<a id="defining-post-and-creating-a-new-instance-in-the-draft-state"></a>
+
 #### 定義 `Post` 並建立一個新例項
 
 讓我們開始實現這個庫吧！我們知道需要一個公有 `Post` 結構體來存放一些文字，所以讓我們從結構體的定義和一個建立 `Post` 例項的公有關聯函式 `new` 開始，如示例 18-12 所示。還需定義一個私有 trait `State` 用於定義 `Post` 的狀態物件所必須有的行為。
 
 `Post` 將在私有欄位 `state` 中存放一個 `Option<T>` 型別的 trait 物件 `Box<dyn State>`。稍後將會看到為何 `Option<T>` 是必須的。
 
-<span class="filename">檔名：src/lib.rs</span>
+<Listing number="18-12" file-name="src/lib.rs" caption="`Post` 結構體的定義和新建 `Post` 例項的 `new` 函式，`State` trait 和結構體 `Draft`">
 
 ```rust,noplayground
 {{#rustdoc_include ../listings/ch18-oop/listing-18-12/src/lib.rs}}
 ```
 
-<span class="caption">示例 18-12: `Post` 結構體的定義和新建 `Post` 例項的 `new` 函式，`State` trait 和結構體 `Draft`</span>
+</Listing>
 
 `State` trait 定義了所有不同狀態的博文所共享的行為，這個狀態物件是 `Draft`、`PendingReview` 和 `Published`，它們都會實現 `State` trait。現在這個 trait 並沒有任何方法，同時開始將只定義 `Draft` 狀態因為這是我們希望博文的初始狀態。
 
@@ -61,41 +65,46 @@
 
 在示例 18-11 中，展示了我們希望能夠呼叫一個叫做 `add_text` 的方法並向其傳遞一個 `&str` 來將文字增加到博文的內容中。選擇實現為一個方法而不是將 `content` 欄位暴露為 `pub` 。這意味著之後可以實現一個方法來控制 `content` 欄位如何被讀取。`add_text` 方法是非常直觀的，讓我們在示例 18-13 的 `impl Post` 塊中增加一個實現：
 
-<span class="filename">檔名：src/lib.rs</span>
+<Listing number="18-13" file-name="src/lib.rs" caption="實現方法 `add_text` 來向博文的 `content` 增加文字">
 
 ```rust,noplayground
 {{#rustdoc_include ../listings/ch18-oop/listing-18-13/src/lib.rs:here}}
 ```
 
-<span class="caption">示例 18-13: 實現方法 `add_text` 來向博文的 `content` 增加文字</span>
+</Listing>
 
 `add_text` 獲取一個 `self` 的可變引用，因為需要改變呼叫 `add_text` 的 `Post` 例項。接著呼叫 `content` 中的 `String` 的 `push_str` 並傳遞 `text` 引數來將其追加到已儲存的 `content` 中。這不是狀態模式的一部分，因為它的行為並不依賴博文所處的狀態。`add_text` 方法完全不與 `state` 欄位互動，不過這是我們希望支援的行為的一部分。
+
+<a id="ensuring-the-content-of-a-draft-post-is-empty"></a>
 
 #### 確保草稿文章的內容為空
 
 即使呼叫 `add_text` 並向博文增加一些內容之後，我們仍然希望 `content` 方法返回一個空字串 slice，因為博文仍然處於草稿狀態，如示例 18-11 的第 7 行所示。現在讓我們使用能滿足要求的最簡單的方式來實現 `content` 方法：總是返回一個空字串 slice。當實現了將博文狀態改為釋出的能力之後將改變這一做法。但是目前博文只能是草稿狀態，這意味著其內容應該總是空的。示例 18-14 展示了這個佔位符實現。
 
-<span class="filename">檔名：src/lib.rs</span>
+<Listing number="18-14" file-name="src/lib.rs" caption="增加一個 `Post` 的 `content` 方法的佔位實現，它總是返回一個空字串 slice">
 
 ```rust,noplayground
 {{#rustdoc_include ../listings/ch18-oop/listing-18-14/src/lib.rs:here}}
 ```
 
-<span class="caption">示例 18-14: 增加一個 `Post` 的 `content` 方法的佔位實現，它總是返回一個空字串 slice</span>
+</Listing>
 
 透過增加這個 `content` 方法，示例 18-11 中直到第 7 行的程式碼能如期執行。
+
+<a id="requesting-a-review-of-the-post-changes-its-state"></a>
+<a id="requesting-a-review-changes-the-posts-state"></a>
 
 #### 請求稽核，從而改變文章狀態
 
 接下來需要增加請求稽核博文的功能，這應當將其狀態由 `Draft` 改為 `PendingReview`。示例 18-15 展示了這個程式碼：
 
-<span class="filename">檔名：src/lib.rs</span>
+<Listing number="18-15" file-name="src/lib.rs" caption="實現 `Post` 和 `State` trait 的 `request_review` 方法">
 
 ```rust,noplayground
 {{#rustdoc_include ../listings/ch18-oop/listing-18-15/src/lib.rs:here}}
 ```
 
-<span class="caption">示例 18-15: 實現 `Post` 和 `State` trait 的 `request_review` 方法</span>
+</Listing>
 
 這裡為 `Post` 增加一個獲取 `self` 可變引用的公有方法 `request_review`。接著在 `Post` 的當前狀態下呼叫內部的 `request_review` 方法，並且第二個 `request_review` 方法會消費當前的狀態並返回一個新狀態。
 
@@ -111,17 +120,20 @@
 
 我們將繼續保持 `Post` 的 `content` 方法實現不變，返回一個空字串 slice。現在我們可以擁有 `PendingReview` 狀態和 `Draft` 狀態的 `Post` 了，不過我們希望在 `PendingReview` 狀態下 `Post` 也有相同的行為。現在示例 18-11 中直到 10 行的程式碼是可以執行的！
 
+<a id="adding-the-approve-method-that-changes-the-behavior-of-content"></a>
+<a id="adding-approve-to-change-the-behavior-of-content"></a>
+
 #### 新增 `approve` 來改變 `content` 的行為
 
 `approve` 方法將與 `request_review` 方法類似：它會將 `state` 設定為稽核透過時應處於的狀態，如示例 18-16 所示。
 
-<span class="filename">檔名：src/lib.rs</span>
+<Listing number="18-16" file-name="src/lib.rs" caption="為 `Post` 和 `State` trait 實現 `approve` 方法">
 
 ```rust,noplayground
 {{#rustdoc_include ../listings/ch18-oop/listing-18-16/src/lib.rs:here}}
 ```
 
-<span class="caption">示例 18-16: 為 `Post` 和 `State` trait 實現 `approve` 方法</span>
+</Listing>
 
 這裡為 `State` trait 增加了 `approve` 方法，並新增了一個實現了 `State` 的結構體，`Published` 狀態。
 
@@ -129,13 +141,13 @@
 
 現在需要更新 `Post` 的 `content` 方法。我們希望 `content` 根據 `Post` 的當前狀態返回值，所以需要 `Post` 代理一個定義於 `state` 上的 `content` 方法，如示例 18-17 所示：
 
-<span class="filename">檔名：src/lib.rs</span>
+<Listing number="18-17" file-name="src/lib.rs" caption="更新 `Post` 的 `content` 方法來委託呼叫 `State` 的 `content` 方法">
 
 ```rust,ignore,does_not_compile
 {{#rustdoc_include ../listings/ch18-oop/listing-18-17/src/lib.rs:here}}
 ```
 
-<span class="caption">示例 18-17: 更新 `Post` 的 `content` 方法來委託呼叫 `State` 的 `content` 方法</span>
+</Listing>
 
 因為目標是將所有像這樣的規則保持在實現了 `State` 的結構體中，我們將呼叫 `state` 中的值的 `content` 方法並傳遞博文例項（也就是 `self`）作為引數。接著返回 `state` 值的 `content` 方法的返回值。
 
@@ -145,13 +157,13 @@
 
 接著我們就有了一個 `&Box<dyn State>`，當呼叫其 `content` 時，解引用強制轉換會作用於 `&` 和 `Box` ，這樣最終會呼叫實現了 `State` trait 的型別的 `content` 方法。這意味著需要為 `State` trait 定義增加 `content`，這也是放置根據所處狀態返回什麼內容的邏輯的地方，如示例 18-18 所示：
 
-<span class="filename">檔名：src/lib.rs</span>
+<Listing number="18-18" file-name="src/lib.rs" caption="為 `State` trait 增加 `content` 方法">
 
 ```rust,noplayground
 {{#rustdoc_include ../listings/ch18-oop/listing-18-18/src/lib.rs:here}}
 ```
 
-<span class="caption">示例 18-18: 為 `State` trait 增加 `content` 方法</span>
+</Listing>
 
 這裡增加了一個 `content` 方法的預設實現來返回一個空字串 slice。這意味著無需為 `Draft` 和 `PendingReview` 結構體實現 `content` 了。`Published` 結構體會重寫 `content` 方法並會返回 `post.content` 的值。
 
@@ -159,9 +171,11 @@
 
 現在示例完成了 —— 現在示例 18-11 中所有的程式碼都能工作！我們透過釋出博文工作流的規則實現了狀態模式。圍繞這些規則的邏輯都存在於狀態物件中而不是分散在 `Post` 之中。
 
-> #### 為什麼不用列舉？
+> ### 為什麼不用列舉？
 >
 > 你可能會好奇為什麼不用包含不同可能的博文狀態變體的 `enum` 作為變數。這確實是一個可能的方案；嘗試實現並對比最終結果來看看哪一種更適合你！使用列舉的一個缺點是每一個檢查列舉值的地方都需要一個 `match` 表示式或類似的程式碼來處理所有可能的變體。這相比 trait 物件模式可能顯得更重複。
+
+<a id="trade-offs-of-the-state-pattern"></a>
 
 #### 評估狀態模式
 
@@ -185,27 +199,29 @@
 
 完全按照面向物件語言的定義實現這個模式並沒有儘可能地利用 Rust 的優勢。讓我們看看一些程式碼中可以做出的修改，來將無效的狀態和狀態轉移變為編譯時錯誤。
 
-#### 將狀態和行為編碼為型別
+### 將狀態和行為編碼為型別
 
 我們將展示如何稍微反思狀態模式來進行一系列不同的權衡取捨。不同於完全封裝狀態和狀態轉移使得外部程式碼對其毫不知情，我們將狀態編碼進不同的型別。如此，Rust 的型別檢查就會將任何在只能使用釋出博文的地方使用草稿博文的嘗試變為編譯時錯誤。
 
 讓我們考慮一下示例 18-11 中 `main` 的第一部分：
 
-<span class="filename">檔名：src/main.rs</span>
+<Listing file-name="src/main.rs">
 
 ```rust,ignore
 {{#rustdoc_include ../listings/ch18-oop/listing-18-11/src/main.rs:here}}
 ```
 
+</Listing>
+
 我們仍然希望能夠使用 `Post::new` 建立一個新的草稿博文，並能夠增加博文的內容。不過不同於存在一個草稿博文時返回空字串的 `content` 方法，我們將使草稿博文完全沒有 `content` 方法。這樣如果嘗試獲取草稿博文的內容，將會得到一個方法不存在的編譯錯誤。這使得我們不可能在生產環境意外顯示出草稿博文的內容，因為這樣的程式碼甚至就不能編譯。示例 18-19 展示了 `Post` 結構體、`DraftPost` 結構體以及各自的方法的定義：
 
-<span class="filename">檔名：src/lib.rs</span>
+<Listing number="18-19" file-name="src/lib.rs" caption="帶有 `content` 方法的 `Post` 和沒有 `content` 方法的 `DraftPost`">
 
 ```rust,noplayground
 {{#rustdoc_include ../listings/ch18-oop/listing-18-19/src/lib.rs}}
 ```
 
-<span class="caption">示例 18-19: 帶有 `content` 方法的 `Post` 和沒有 `content` 方法的 `DraftPost`</span>
+</Listing>
 
 `Post` 和 `DraftPost` 結構體都有一個私有的 `content` 欄位來儲存博文的文字。這些結構體不再有 `state` 欄位因為我們將狀態編碼改為結構體型別本身。`Post` 將代表釋出的博文，它有一個返回 `content` 的 `content` 方法。
 
@@ -213,29 +229,30 @@
 
 `DraftPost` 上定義了一個 `add_text` 方法，這樣就可以像之前那樣向 `content` 增加文字，不過注意 `DraftPost` 並沒有定義 `content` 方法！如此現在程式確保了所有博文都從草稿開始，同時草稿博文沒有任何可供展示的內容。任何繞過這些限制的嘗試都會產生編譯錯誤。
 
-#### 實現狀態轉移為不同型別的轉換
+<a id="implementing-transitions-as-transformations-into-different-types"></a>
+<a id="實現狀態轉移為不同型別的轉換"></a>
 
 那麼如何得到釋出的博文呢？我們希望強制執行的規則是草稿博文在可以釋出之前必須被稽核透過。等待稽核狀態的博文應該仍然不會顯示任何內容。讓我們透過增加另一個結構體 `PendingReviewPost` 來實現這個限制，在 `DraftPost` 上定義 `request_review` 方法來返回 `PendingReviewPost`，並在 `PendingReviewPost` 上定義 `approve` 方法來返回 `Post`，如示例 18-20 所示：
 
-<span class="filename">檔名：src/lib.rs</span>
+<Listing number="18-20" file-name="src/lib.rs" caption="`PendingReviewPost` 透過呼叫 `DraftPost` 的 `request_review` 建立，`approve` 方法將 `PendingReviewPost` 變為釋出的 `Post`">
 
 ```rust,noplayground
 {{#rustdoc_include ../listings/ch18-oop/listing-18-20/src/lib.rs:here}}
 ```
 
-<span class="caption">示例 18-20: `PendingReviewPost` 透過呼叫 `DraftPost` 的 `request_review` 建立，`approve` 方法將 `PendingReviewPost` 變為釋出的 `Post`</span>
+</Listing>
 
 `request_review` 和 `approve` 方法獲取 `self` 的所有權，因此會消費 `DraftPost` 和 `PendingReviewPost` 例項，並分別轉換為 `PendingReviewPost` 和釋出的 `Post`。這樣在呼叫 `request_review` 之後就不會遺留任何 `DraftPost` 例項，後者同理。`PendingReviewPost` 並沒有定義 `content` 方法，所以嘗試讀取其內容會導致編譯錯誤，`DraftPost` 同理。因為唯一得到定義了 `content` 方法的 `Post` 例項的途徑是呼叫 `PendingReviewPost` 的 `approve` 方法，而得到 `PendingReviewPost` 的唯一辦法是呼叫 `DraftPost` 的 `request_review` 方法，現在我們就將發博文的工作流編碼進了型別系統。
 
 這也意味著不得不對 `main` 做出一些小的修改。因為 `request_review` 和 `approve` 返回新例項而不是修改被呼叫的結構體，所以我們需要增加更多的 `let post = ` 遮蔽賦值來儲存返回的例項。也不再能斷言草稿和等待稽核的博文的內容為空字串了，我們也不再需要它們：不能編譯嘗試使用這些狀態下博文內容的程式碼。更新後的 `main` 的程式碼如示例 18-21 所示。
 
-<span class="filename">檔名：src/main.rs</span>
+<Listing number="18-21" file-name="src/main.rs" caption="`main` 中使用新的博文工作流實現的修改">
 
 ```rust,ignore
 {{#rustdoc_include ../listings/ch18-oop/listing-18-21/src/main.rs}}
 ```
 
-<span class="caption">示例 18-21: `main` 中使用新的博文工作流實現的修改</span>
+</Listing>
 
 不得不修改 `main` 來重新賦值 `post` 使得這個實現不再完全遵守面向物件的狀態模式：狀態間的轉換不再完全封裝在 `Post` 實現中。然而，得益於型別系統和編譯時型別檢查，我們得到的收穫是無效狀態是不可能的了！這確保了某些特定的 bug，比如顯示未釋出博文的內容，將在部署到生產環境之前被發現。
 

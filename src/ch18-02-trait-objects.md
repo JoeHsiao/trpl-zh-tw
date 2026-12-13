@@ -1,3 +1,5 @@
+<a id="using-trait-objects-that-allow-for-values-of-different-types"></a>
+
 ## 使用 trait object 來抽象出共享行為
 
 [ch18-02-trait-objects.md](https://github.com/rust-lang/book/blob/eb54c18184c0555acd9f636f5ef7875236b0ff53/src/ch18-02-trait-objects.md)
@@ -18,43 +20,43 @@
 
 示例 18-3 展示瞭如何定義一個帶有 `draw` 方法的 trait `Draw`：
 
-<span class="filename">檔名：src/lib.rs</span>
+<Listing number="18-3" file-name="src/lib.rs" caption="`Draw` trait 的定義">
 
 ```rust,noplayground
 {{#rustdoc_include ../listings/ch18-oop/listing-18-03/src/lib.rs}}
 ```
 
-<span class="caption">示例 18-3：`Draw` trait 的定義</span>
+</Listing>
 
 因為第十章已經討論過如何定義 trait，其語法看起來應該比較眼熟。接下來就是一些新語法：示例 18-4 定義了一個存放了名叫 `components` 的 vector 的結構體 `Screen`。這個 vector 的型別是 `Box<dyn Draw>`，此為一個 trait 物件：它是 `Box` 中任何實現了 `Draw` trait 的型別的替身。
 
-<span class="filename">檔名：src/lib.rs</span>
+<Listing number="18-4" file-name="src/lib.rs" caption="一個 `Screen` 結構體的定義，它帶有一個欄位 `components`，其包含實現了 `Draw` trait 的 trait 物件的 vector">
 
 ```rust,noplayground
 {{#rustdoc_include ../listings/ch18-oop/listing-18-04/src/lib.rs:here}}
 ```
 
-<span class="caption">示例 18-4: 一個 `Screen` 結構體的定義，它帶有一個欄位 `components`，其包含實現了 `Draw` trait 的 trait 物件的 vector</span>
+</Listing>
 
 在 `Screen` 結構體上，我們將定義一個 `run` 方法，該方法會對其 `components` 上的每一個元件呼叫 `draw` 方法，如示例 18-5 所示：
 
-<span class="filename">檔名：src/lib.rs</span>
+<Listing number="18-5" file-name="src/lib.rs" caption="在 `Screen` 上實現一個 `run` 方法，該方法在每個 component 上呼叫 `draw` 方法">
 
 ```rust,noplayground
 {{#rustdoc_include ../listings/ch18-oop/listing-18-05/src/lib.rs:here}}
 ```
 
-<span class="caption">示例 18-5：在 `Screen` 上實現一個 `run` 方法，該方法在每個 component 上呼叫 `draw` 方法</span>
+</Listing>
 
 這與定義使用了帶有 trait 約束的泛型型別引數的結構體不同。泛型型別引數一次只能替代一個具體型別，而 trait 物件則允許在執行時替代多種具體型別。例如，可以定義 `Screen` 結構體來使用泛型和 trait 約束，如示例 18-6 所示：
 
-<span class="filename">檔名：src/lib.rs</span>
+<Listing number="18-6" file-name="src/lib.rs" caption="一種 `Screen` 結構體的替代實現，其 `run` 方法使用泛型和 trait 約束">
 
 ```rust,noplayground
 {{#rustdoc_include ../listings/ch18-oop/listing-18-06/src/lib.rs:here}}
 ```
 
-<span class="caption">示例 18-6: 一種 `Screen` 結構體的替代實現，其 `run` 方法使用泛型和 trait 約束</span>
+</Listing>
 
 這限制了 `Screen` 例項必須擁有一個全是 `Button` 型別或者全是 `TextField` 型別的元件列表。如果只需要同質（相同型別，homogeneous）集合，則傾向於使用泛型和 trait 約束，因為其定義會在編譯時採用具體型別進行單態化（monomorphized）。
 
@@ -64,35 +66,35 @@
 
 現在來增加一些實現了 `Draw` trait 的型別。我們將提供 `Button` 型別。再一次重申，真正實現 GUI 庫超出了本書的範疇，所以 `draw` 方法體中不會有任何有意義的實現。為了想象一下這個實現看起來像什麼，一個 `Button` 結構體可能會擁有 `width`、`height` 和 `label` 欄位，如示例 18-7 所示：
 
-<span class="filename">檔名：src/lib.rs</span>
+<Listing number="18-7" file-name="src/lib.rs" caption="一個實現了 `Draw` trait 的 `Button` 結構體">
 
 ```rust,noplayground
 {{#rustdoc_include ../listings/ch18-oop/listing-18-07/src/lib.rs:here}}
 ```
 
-<span class="caption">示例 18-7: 一個實現了 `Draw` trait 的 `Button` 結構體</span>
+</Listing>
 
 在 `Button` 上的 `width`、`height` 和 `label` 欄位會和其他元件不同；比如 `TextField` 可能有 `width`、`height`、`label` 以及 `placeholder` 欄位。每一個我們希望能在螢幕上繪製的型別都會使用不同的程式碼來實現 `Draw` trait 的 `draw` 方法來定義如何繪製特定的型別，像這裡的 `Button` 型別（如上提到的並不包含任何實際的 GUI 程式碼）。除了實現 `Draw` trait 之外，比如 `Button` 還可能有另一個包含按鈕點選如何響應的方法的 `impl` 塊。這類方法並不適用於像 `TextField` 這樣的型別。
 
 如果一些庫的使用者決定實現一個包含 `width`、`height` 和 `options` 欄位的結構體 `SelectBox`，並且也為其實現了 `Draw` trait，如示例 18-8 所示：
 
-<span class="filename">檔名：src/main.rs</span>
+<Listing number="18-8" file-name="src/main.rs" caption="另一個使用 `gui` 的 crate，其在 `SelectBox` 結構體上實現 `Draw` trait">
 
 ```rust,ignore
 {{#rustdoc_include ../listings/ch18-oop/listing-18-08/src/main.rs:here}}
 ```
 
-<span class="caption">示例 18-8: 另一個使用 `gui` 的 crate，其在 `SelectBox` 結構體上實現 `Draw` trait</span>
+</Listing>
 
 庫使用者現在可以在他們的 `main` 函式中建立一個 `Screen` 例項。至此可以透過將 `SelectBox` 和 `Button` 放入 `Box<T>` 轉變為 trait 物件再放入 `Screen` 例項中。接著可以呼叫 `Screen` 的 `run` 方法，它會呼叫每個元件的 `draw` 方法。示例 18-9 展示了這個實現：
 
-<span class="filename">檔名：src/main.rs</span>
+<Listing number="18-9" file-name="src/main.rs" caption="使用 trait 物件來儲存實現了相同 trait 的不同型別的值">
 
 ```rust,ignore
 {{#rustdoc_include ../listings/ch18-oop/listing-18-09/src/main.rs:here}}
 ```
 
-<span class="caption">示例 18-9: 使用 trait 物件來儲存實現了相同 trait 的不同型別的值</span>
+</Listing>
 
 當編寫庫的時候，我們不知道何人會在何時增加 `SelectBox` 型別，不過 `Screen` 的實現能夠操作並繪製這個新型別，因為 `SelectBox` 實現了 `Draw` trait，這意味著它實現了 `draw` 方法。
 
@@ -102,13 +104,13 @@
 
 例如，示例 18-10 展示了當建立一個使用 `String` 做為其元件的 `Screen` 時發生的情況：
 
-<span class="filename">檔名：src/main.rs</span>
+<Listing number="18-10" file-name="src/main.rs" caption="嘗試使用一種沒有實現 trait 物件的 trait 的型別">
 
 ```rust,ignore,does_not_compile
 {{#rustdoc_include ../listings/ch18-oop/listing-18-10/src/main.rs}}
 ```
 
-<span class="caption">示例 18-10: 嘗試使用一種沒有實現 trait 物件的 trait 的型別</span>
+</Listing>
 
 我們會遇到這個錯誤因為 `String` 沒有實現 `Draw` trait：
 
@@ -117,6 +119,8 @@
 ```
 
 這個錯誤告訴我們：要麼是我們把一個本來就不該傳給 `Screen` 的型別傳進來了，因此應該換成別的型別；要麼就該為 `String` 實現 `Draw`，讓 `Screen` 能夠對它呼叫 `draw`。
+
+<a id="trait-objects-perform-dynamic-dispatch"></a>
 
 ### trait 物件執行動態分發
 

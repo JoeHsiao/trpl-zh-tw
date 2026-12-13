@@ -2,11 +2,11 @@
 
 [ch10-03-lifetime-syntax.md](https://github.com/rust-lang/book/blob/3986f214fd82427b4401adf4d7dc0911c917e1e8/src/ch10-03-lifetime-syntax.md)
 
-生命週期是另一類我們已經使用過的泛型。不同於確保型別有期望的行為，生命週期用於保證引用在我們需要的整個期間內都是有效的。
+生命週期是另一類我們已經用過的泛型引數。trait 約束用來確保型別具有我們期望的行為，生命週期則用來保證引用在我們需要它的整個期間內都有效。
 
-當在第四章討論 [“引用和借用”][references-and-borrowing] 部分時，我們遺漏了一個重要的細節：Rust 中的每一個引用都有其**生命週期**（*lifetime*），也就是引用保持有效的作用域。大部分時候生命週期是隱含並可以推斷的，正如大部分時候型別也是可以推斷的一樣。類似於當因為有多種可能型別的時候必須註明型別，也會出現引用的生命週期以一些不同方式相關聯的情況，所以 Rust 需要我們使用泛型生命週期引數來註明它們的關係，這樣就能確保執行時實際使用的引用絕對是有效的。
+第四章的[“引用與借用”][references-and-borrowing]一節略過了一個重要的細節。Rust 中的每個引用都有自己的**生命週期**（*lifetime*），也就是這個引用保持有效的作用域。和型別一樣，生命週期通常可以由編譯器推斷，無須顯式寫出。還記得嗎？當一個值有多種可能的型別時，我們得註明它的型別。同樣，幾個引用的生命週期之間也可能有多種關係。這時，我們就需要用泛型生命週期引數標明它們之間的關係，以便 Rust 確保程式執行時用到的引用都是有效的。
 
-生命週期註解甚至不是一個大部分語言都有的概念，所以這可能感覺起來有些陌生。雖然本章不可能涉及到它全部的內容，我們會講到一些通常你可能會遇到的生命週期語法以便你熟悉這個概念。
+大多數程式語言都沒有生命週期註解這個概念，所以你可能會覺得有些陌生。本章無法涵蓋它的全部細節，我們會從幾種常見的寫法入手，幫你熟悉這個概念。
 
 <a id="preventing-dangling-references-with-lifetimes"></a>
 
@@ -14,11 +14,13 @@
 
 生命週期的主要目標是避免**懸垂引用**（*dangling references*），後者會導致程式引用了非預期引用的資料。考慮一下示例 10-16 中的程式，它有一個外部作用域和一個內部作用域。
 
+<Listing number="10-16" caption="嘗試在值離開作用域後繼續使用指向它的引用">
+
 ```rust,ignore,does_not_compile
 {{#rustdoc_include ../listings/ch10-generic-types-traits-and-lifetimes/listing-10-16/src/main.rs}}
 ```
 
-<span class="caption">示例 10-16：嘗試使用離開作用域的值的引用</span>
+</Listing>
 
 > 注意：示例 10-16、10-17 和 10-23 中聲明瞭沒有初始值的變數，所以這些變數存在於外部作用域。這乍看之下好像和 Rust 不允許存在空值相沖突。然而如果嘗試在給它一個值之前使用這個變數，會出現一個編譯時錯誤，這就說明了 Rust 確實不允許空值。
 
@@ -30,25 +32,29 @@
 
 變數 `x` 並沒有 “存在的足夠久”。其原因是 `x` 在到達第 7 行內部作用域結束時就離開了作用域。不過 `r` 在外部作用域仍是有效的；作用域越大我們就說它 “存在的越久”。如果 Rust 允許這段程式碼工作，`r` 將會引用在 `x` 離開作用域時被釋放的記憶體，這時嘗試對 `r` 做任何操作都不能正常工作。那麼 Rust 是如何決定這段程式碼是不被允許的呢？這得益於借用檢查器。
 
-#### 借用檢查器
+### 借用檢查器
 
 Rust 編譯器有一個**借用檢查器**（*borrow checker*），它比較作用域來確保所有的借用都是有效的。示例 10-17 展示了與示例 10-16 相同的例子不過帶有變數生命週期的註釋：
+
+<Listing number="10-17" caption="`r` 和 `x` 的生命週期註解，分別叫做 `'a` 和 `'b`">
 
 ```rust,ignore,does_not_compile
 {{#rustdoc_include ../listings/ch10-generic-types-traits-and-lifetimes/listing-10-17/src/main.rs}}
 ```
 
-<span class="caption">示例 10-17：`r` 和 `x` 的生命週期註解，分別叫做 `'a` 和 `'b`</span>
+</Listing>
 
 這裡將 `r` 的生命週期標記為 `'a` 並將 `x` 的生命週期標記為 `'b`。如你所見，內部的 `'b` 塊要比外部的生命週期 `'a` 小得多。在編譯時，Rust 比較這兩個生命週期的大小，並發現 `r` 擁有生命週期 `'a`，不過它引用了一個擁有生命週期 `'b` 的物件。程式被拒絕編譯，因為生命週期 `'b` 比生命週期 `'a` 要小：被引用的物件比它的引用者存在的時間更短。
 
 讓我們看看示例 10-18 中這個並沒有產生懸垂引用且可以正確編譯的例子：
 
+<Listing number="10-18" caption="資料的生命週期比引用的生命週期長，因此引用有效">
+
 ```rust
 {{#rustdoc_include ../listings/ch10-generic-types-traits-and-lifetimes/listing-10-18/src/main.rs}}
 ```
 
-<span class="caption">示例 10-18：一個有效的引用，因為資料比引用有著更長的生命週期</span>
+</Listing>
 
 這裡 `x` 擁有生命週期 `'b`，比 `'a` 要大。這就意味著 `r` 可以引用 `x`：Rust 知道 `r` 中的引用在 `x` 有效的時候也總是有效的。
 
@@ -58,25 +64,25 @@ Rust 編譯器有一個**借用檢查器**（*borrow checker*），它比較作�
 
 讓我們來編寫一個返回兩個字串 slice 中較長者的函式。這個函式獲取兩個字串 slice 並返回一個字串 slice。一旦我們實現了 `longest` 函式，示例 10-19 中的程式碼應該會打印出 `The longest string is abcd`：
 
-<span class="filename">檔名：src/main.rs</span>
+<Listing number="10-19" file-name="src/main.rs" caption="`main` 函式呼叫 `longest` 函式來尋找兩個字串 slice 中較長的一個">
 
 ```rust,ignore
 {{#rustdoc_include ../listings/ch10-generic-types-traits-and-lifetimes/listing-10-19/src/main.rs}}
 ```
 
-<span class="caption">示例 10-19：`main` 函式呼叫 `longest` 函式來尋找兩個字串 slice 中較長的一個</span>
+</Listing>
 
 注意這個函式獲取作為引用的字串 slice，而不是字串，因為我們不希望 `longest` 函式獲取引數的所有權。參考之前第四章中的[“字串 slice 作為引數”][string-slices-as-parameters]部分中更多關於為什麼示例 10-19 的引數正符合我們期望的討論。
 
 如果嘗試像示例 10-20 中那樣實現 `longest` 函式，它並不能編譯：
 
-<span class="filename">檔名：src/main.rs</span>
+<Listing number="10-20" file-name="src/main.rs" caption="一個 `longest` 函式的實現，它返回兩個字串 slice 中較長者，現在還不能編譯">
 
 ```rust,ignore,does_not_compile
 {{#rustdoc_include ../listings/ch10-generic-types-traits-and-lifetimes/listing-10-20/src/main.rs:here}}
 ```
 
-<span class="caption">示例 10-20：一個 `longest` 函式的實現，它返回兩個字串 slice 中較長者，現在還不能編譯</span>
+</Listing>
 
 相應地會出現如下有關生命週期的錯誤：
 
@@ -112,13 +118,13 @@ Rust 編譯器有一個**借用檢查器**（*borrow checker*），它比較作�
 
 我們希望這個簽名表達如下約束：返回的引用只要兩個引數都有效，就會一直有效。這就是引數生命週期和返回值生命週期之間的關係。我們將這個生命週期命名為 `'a`，然後像示例 10-21 那樣將它加到每個引用上。
 
-<span class="filename">檔名：src/main.rs</span>
+<Listing number="10-21" file-name="src/main.rs" caption="`longest` 函式定義指定了簽名中所有的引用必須有相同的生命週期 `'a`">
 
 ```rust
 {{#rustdoc_include ../listings/ch10-generic-types-traits-and-lifetimes/listing-10-21/src/main.rs:here}}
 ```
 
-<span class="caption">示例 10-21：`longest` 函式定義指定了簽名中所有的引用必須有相同的生命週期 `'a`</span>
+</Listing>
 
 這段程式碼能夠編譯並會產生我們希望得到的示例 10-19 中的 `main` 函式的結果。
 
@@ -132,25 +138,25 @@ Rust 編譯器有一個**借用檢查器**（*borrow checker*），它比較作�
 
 讓我們看看如何透過傳遞擁有不同具體生命週期的引用來限制 `longest` 函式的使用。示例 10-22 是一個很直觀的例子。
 
-<span class="filename">檔名：src/main.rs</span>
+<Listing number="10-22" file-name="src/main.rs" caption="透過擁有不同的具體生命週期的 `String` 值呼叫 `longest` 函式">
 
 ```rust
 {{#rustdoc_include ../listings/ch10-generic-types-traits-and-lifetimes/listing-10-22/src/main.rs:here}}
 ```
 
-<span class="caption">示例 10-22：透過擁有不同的具體生命週期的 `String` 值呼叫 `longest` 函式</span>
+</Listing>
 
 在這個例子中，`string1` 直到外部作用域結束都是有效的，`string2` 則在內部作用域中是有效的，而 `result` 則引用了一些直到內部作用域結束都是有效的值。借用檢查器認可這些程式碼；它能夠編譯和執行，並打印出 `The longest string is long string is long`。
 
 接下來，讓我們嘗試另外一個例子，該例子揭示了 `result` 的引用的生命週期必須是兩個引數中較短的那個。以下程式碼將 `result` 變數的宣告移動出內部作用域，但是將 `result` 和 `string2` 變數的賦值語句一同留在內部作用域中。接著，使用了變數 `result` 的 `println!` 也被移動到內部作用域之外。注意示例 10-23 中的程式碼不能透過編譯：
 
-<span class="filename">檔名：src/main.rs</span>
+<Listing number="10-23" file-name="src/main.rs" caption="嘗試在 `string2` 離開作用域之後使用 `result`">
 
 ```rust,ignore,does_not_compile
 {{#rustdoc_include ../listings/ch10-generic-types-traits-and-lifetimes/listing-10-23/src/main.rs:here}}
 ```
 
-<span class="caption">示例 10-23：嘗試在 `string2` 離開作用域之後使用 `result` </span>
+</Listing>
 
 如果嘗試編譯這段程式碼會出現如下錯誤：
 
@@ -170,21 +176,25 @@ Rust 編譯器有一個**借用檢查器**（*borrow checker*），它比較作�
 
 指定生命週期引數的正確方式依賴函式實現的具體功能。例如，如果將 `longest` 函式的實現修改為總是返回第一個引數而不是最長的字串 slice，就不需要為引數 `y` 指定一個生命週期。如下程式碼將能夠編譯：
 
-<span class="filename">檔名：src/main.rs</span>
+<Listing file-name="src/main.rs">
 
 ```rust
 {{#rustdoc_include ../listings/ch10-generic-types-traits-and-lifetimes/no-listing-08-only-one-reference-with-lifetime/src/main.rs:here}}
 ```
 
+</Listing>
+
 我們為引數 `x` 和返回值指定了生命週期引數 `'a`，不過沒有為引數 `y` 指定，因為 `y` 的生命週期與引數 `x` 和返回值的生命週期沒有任何關係。
 
 當從函式返回一個引用，返回值的生命週期引數需要與一個引數的生命週期引數相匹配。如果返回的引用**沒有**指向任何一個引數，那麼唯一的可能就是它指向一個函式內部建立的值。然而它將會是一個懸垂引用，因為它將會在函式結束時離開作用域。嘗試考慮這個並不能編譯的 `longest` 函式實現：
 
-<span class="filename">檔名：src/main.rs</span>
+<Listing file-name="src/main.rs">
 
 ```rust,ignore,does_not_compile
 {{#rustdoc_include ../listings/ch10-generic-types-traits-and-lifetimes/no-listing-09-unrelated-lifetime/src/main.rs:here}}
 ```
+
+</Listing>
 
 即便我們為返回值指定了生命週期引數 `'a`，這個實現卻編譯失敗了，因為返回值的生命週期與引數完全沒有關聯。這裡是會出現的錯誤資訊：
 
@@ -202,13 +212,13 @@ Rust 編譯器有一個**借用檢查器**（*borrow checker*），它比較作�
 
 目前為止，我們定義的結構體全都包含擁有所有權的型別。也可以定義包含引用的結構體，不過這需要為結構體定義中的每一個引用新增生命週期註解。示例 10-24 中有一個存放了一個字串 slice 的結構體 `ImportantExcerpt`。
 
-<span class="filename">檔名：src/main.rs</span>
+<Listing number="10-24" file-name="src/main.rs" caption="一個存放引用的結構體，所以其定義需要生命週期註解">
 
 ```rust
 {{#rustdoc_include ../listings/ch10-generic-types-traits-and-lifetimes/listing-10-24/src/main.rs}}
 ```
 
-<span class="caption">示例 10-24：一個存放引用的結構體，所以其定義需要生命週期註解</span>
+</Listing>
 
 這個結構體只有一個欄位 `part`，它存放了一個字串 slice，這是一個引用。類似於泛型引數型別，必須在結構體名稱後面的尖括號中宣告泛型生命週期引數，以便在結構體定義中使用生命週期引數。這個註解意味著 `ImportantExcerpt` 的例項不能比其 `part` 欄位中的引用存在的更久。
 
@@ -218,13 +228,13 @@ Rust 編譯器有一個**借用檢查器**（*borrow checker*），它比較作�
 
 現在我們已經知道了每一個引用都有一個生命週期，而且我們需要為那些使用了引用的函式或結構體指定生命週期。然而，第四章的示例 4-9 中有一個函式，再次展示為如示例 10-25 所示，它沒有生命週期註解卻能編譯成功：
 
-<span class="filename">檔名：src/lib.rs</span>
+<Listing number="10-25" file-name="src/lib.rs" caption="示例 4-9 定義了一個沒有使用生命週期註解的函式，即便其引數和返回值都是引用">
 
 ```rust
 {{#rustdoc_include ../listings/ch10-generic-types-traits-and-lifetimes/listing-10-25/src/main.rs:here}}
 ```
 
-<span class="caption">示例 10-25：示例 4-9 定義了一個沒有使用生命週期註解的函式，即便其引數和返回值都是引用</span>
+</Listing>
 
 這個函式沒有生命週期註解卻能編譯是由於一些歷史原因：在早期版本（pre-1.0）的 Rust 中，這的確是不能編譯的。每一個引用都必須有明確的生命週期。那時的函式簽名將會寫成這樣：
 
@@ -326,7 +336,7 @@ let s: &'static str = "I have a static lifetime.";
 
 <a id="generic-type-parameters-trait-bounds-and-lifetimes-together"></a>
 
-### 泛型型別引數、trait 約束和生命週期
+## 泛型型別引數、trait 約束和生命週期
 
 讓我們簡要的看一下在同一函式中指定泛型型別引數、trait 約束和生命週期的語法！
 
@@ -346,4 +356,4 @@ let s: &'static str = "I have a static lifetime.";
 ch04-02-references-and-borrowing.html#引用與借用
 [string-slices-as-parameters]:
 ch04-03-slices.html#字串-slice-作為引數
-[reference]: https://doc.rust-lang.org/reference/index.html
+[reference]: https://doc.rust-lang.org/reference/trait-bounds.html

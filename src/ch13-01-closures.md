@@ -18,13 +18,13 @@ Rust 的 **閉包**（*closures*）是可以儲存在變數中或作為引數傳
 
 有很多種方式來實現這一點。例如，使用有 `Red` 和 `Blue` 兩個變體的 `ShirtColor` 列舉（出於簡單考慮限定為兩種顏色）。我們使用 `Inventory` 結構體來代表公司的庫存，它有一個型別為 `Vec<ShirtColor>` 的 `shirts` 欄位表示庫存中的襯衫的顏色。`Inventory` 上定義的 `giveaway` 方法獲取免費襯衫得主所喜愛的顏色（如有），並返回其獲得的襯衫的顏色。初始程式碼如示例 13-1 所示：
 
-<span class="filename">檔名：src/main.rs</span>
+<Listing number="13-1" file-name="src/main.rs" caption="襯衫公司贈送場景">
 
 ```rust,noplayground
 {{#rustdoc_include ../listings/ch13-functional-features/listing-13-01/src/main.rs}}
 ```
 
-<span class="caption">示例 13-1：襯衫公司贈送場景</span>
+</Listing>
 
 `main` 函式中定義的 `store` 還剩下兩件藍襯衫和一件紅襯衫，可以在限量版促銷活動中贈送。我們透過呼叫 `giveaway` 方法，為一個期望紅襯衫的使用者和一個沒有特定偏好的使用者進行贈送。
 
@@ -50,13 +50,13 @@ Rust 的 **閉包**（*closures*）是可以儲存在變數中或作為引數傳
 
 類似於變數，如果我們希望增加程式碼的明確性和清晰度，可以新增型別註解，但代價是會使程式碼變得比嚴格必要的更冗長。為示例 13-1 中定義的閉包標註型別看起來如示例 13-2 中的定義一樣。這個例子中，我們定義了一個閉包並將它儲存在變數中，而不是像示例 13-1 那樣在傳參的地方定義它。
 
-<span class="filename">檔名：src/main.rs</span>
+<Listing number="13-2" file-name="src/main.rs" caption="為閉包的引數和返回值增加可選的型別註解">
 
 ```rust
 {{#rustdoc_include ../listings/ch13-functional-features/listing-13-02/src/main.rs:here}}
 ```
 
-<span class="caption">示例 13-2：為閉包的引數和返回值增加可選的型別註解</span>
+</Listing>
 
 有了型別註解，閉包的語法看起來就更像函式的語法了。如下是一個對其引數加一的函式的定義與擁有相同行為閉包語法的縱向對比。這裡增加了一些空格來對齊相應部分。這展示了除了使用管道符（|，pipes）以及一些可選語法外，閉包語法與函式語法有多麼地相似：
 
@@ -71,13 +71,13 @@ let add_one_v4 = |x|               x + 1  ;
 
 對於閉包定義，編譯器會為每個引數和返回值推斷出一個具體型別。例如，示例 13-3 展示了一個簡短的閉包定義，該閉包僅僅返回作為引數接收到的值。除了作為示例用途外，這個閉包並不是很實用。注意這個定義沒有增加任何型別註解。因為沒有型別註解，我們可以使用任意型別來呼叫這個閉包，我們在這裡第一次呼叫時使用了 `String` 型別。但是如果我們接著嘗試使用整數來呼叫 `example_closure`，就會得到一個錯誤。
 
-<span class="filename">檔名：src/main.rs</span>
+<Listing number="13-3" file-name="src/main.rs" caption="嘗試呼叫一個被推斷為兩個不同型別的閉包">
 
 ```rust,ignore,does_not_compile
 {{#rustdoc_include ../listings/ch13-functional-features/listing-13-03/src/main.rs:here}}
 ```
 
-<span class="caption">示例 13-3：嘗試呼叫一個被推斷為兩個不同型別的閉包</span>
+</Listing>
 
 編譯器給出如下錯誤：
 
@@ -93,13 +93,13 @@ let add_one_v4 = |x|               x + 1  ;
 
 在示例 13-4 中定義了一個捕獲名為 `list` 的 vector 的不可變引用的閉包，因為只需不可變引用就能列印其值：
 
-<span class="filename">檔名：src/main.rs</span>
+<Listing number="13-4" file-name="src/main.rs" caption="定義並呼叫一個捕獲不可變引用的閉包">
 
 ```rust
 {{#rustdoc_include ../listings/ch13-functional-features/listing-13-04/src/main.rs}}
 ```
 
-<span class="caption">示例 13-4：定義並呼叫一個捕獲不可變引用的閉包</span>
+</Listing>
 
 這個示例也展示了變數可以繫結一個閉包定義，並且我們可以像使用函式名一樣，使用變數名和括號來呼叫該閉包。
 
@@ -111,13 +111,13 @@ let add_one_v4 = |x|               x + 1  ;
 
 接下來在示例 13-5 中，我們修改閉包體讓它向 `list` vector 增加一個元素。閉包現在捕獲一個可變引用：
 
-<span class="filename">檔名：src/main.rs</span>
+<Listing number="13-5" file-name="src/main.rs" caption="定義並呼叫一個捕獲可變引用的閉包">
 
 ```rust
 {{#rustdoc_include ../listings/ch13-functional-features/listing-13-05/src/main.rs}}
 ```
 
-<span class="caption">示例 13-5：定義並呼叫一個捕獲可變引用的閉包</span>
+</Listing>
 
 程式碼可以編譯、執行並列印：
 
@@ -131,13 +131,13 @@ let add_one_v4 = |x|               x + 1  ;
 
 當將閉包傳遞到一個新的執行緒時，這個技巧特別有用，因為它將資料的所有權移動到新執行緒中。我們將在第十六章討論併發時詳細討論執行緒以及為什麼你可能需要使用它們。不過現在，我們先簡要探索一下如何使用需要 `move` 關鍵字的閉包來生成一個新執行緒。示例 13-6 展示瞭如何修改示例 13-4，以便在一個新執行緒中而不是在主執行緒中列印 vector：
 
-<span class="filename">檔名：src/main.rs</span>
+<Listing number="13-6" file-name="src/main.rs" caption="使用 `move` 來強制閉包為執行緒獲取 `list` 的所有權">
 
 ```rust
 {{#rustdoc_include ../listings/ch13-functional-features/listing-13-06/src/main.rs}}
 ```
 
-<span class="caption">示例 13-6：使用 `move` 來強制閉包為執行緒獲取 `list` 的所有權</span>
+</Listing>
 
 我們生成了一個新的執行緒，並給這個執行緒傳遞一個閉包作為引數來執行，閉包體打印出列表。在示例 13-4 中，閉包僅透過不可變引用捕獲了 `list`，因為這是列印列表所需的最小訪問許可權。這個例子中，儘管閉包體依然只需要不可變引用，我們還是在閉包定義前寫上 `move` 關鍵字，以確保 `list` 被移動到閉包中。如果主執行緒在對新執行緒呼叫 `join` 之前還執行其他操作，新執行緒可能在主執行緒剩餘部分執行完之前結束，也可能是主執行緒先結束。如果主執行緒維護了 `list` 的所有權但卻在新執行緒之前結束並且丟棄了 `list`，則線上程中的不可變引用將失效。因此，編譯器要求 `list` 被移動到在新執行緒中執行的閉包中，這樣引用就是有效的。試著移除 `move` 關鍵字，或者在閉包定義後在主執行緒中使用 `list`，看看你會得到什麼編譯器報錯！
 
@@ -182,13 +182,13 @@ impl<T> Option<T> {
 
 現在讓我們來看定義在 slice 上的標準庫方法 `sort_by_key`，看看它與 `unwrap_or_else` 的區別，以及為什麼 `sort_by_key` 使用 `FnMut` 而不是 `FnOnce` 作為 trait 約束。這個閉包以一個 slice 中當前被考慮的元素的引用作為引數，並返回一個可以排序的 `K` 型別的值。當你想按照 slice 中每個元素的某個屬性進行排序時，這個函式非常有用。在示例 13-7 中，我們有一個 `Rectangle` 例項的列表，並使用 `sort_by_key` 按 `Rectangle` 的 `width` 屬性對它們從低到高排序：
 
-<span class="filename">檔名：src/main.rs</span>
+<Listing number="13-7" file-name="src/main.rs" caption="使用 `sort_by_key` 按寬度對長方形排序">
 
 ```rust
 {{#rustdoc_include ../listings/ch13-functional-features/listing-13-07/src/main.rs}}
 ```
 
-<span class="caption">示例 13-7：使用  `sort_by_key` 對長方形按寬度排序</span>
+</Listing>
 
 程式碼輸出：
 
@@ -200,13 +200,13 @@ impl<T> Option<T> {
 
 相比之下，示例 13-8 展示了一個只實現了 `FnOnce` trait 的閉包的例子，因為它從環境中移出了一個值。編譯器不允許我們在 `sort_by_key` 中使用這個閉包：
 
-<span class="filename">檔名：src/main.rs</span>
+<Listing number="13-8" file-name="src/main.rs" caption="嘗試在 `sort_by_key` 上使用一個 `FnOnce` 閉包">
 
 ```rust,ignore,does_not_compile
 {{#rustdoc_include ../listings/ch13-functional-features/listing-13-08/src/main.rs}}
 ```
 
-<span class="caption">示例 13-8：嘗試在 `sort_by_key` 上使用一個 `FnOnce` 閉包</span>
+</Listing>
 
 這是一個刻意構造的、複雜且無效的方式，試圖統計在對 `list` 進行排序時 `sort_by_key` 呼叫閉包的次數。該程式碼試圖透過將閉包環境中的 `value`（一個 `String`）插入 `sort_operations` vector 來實現計數。閉包捕獲了 `value`，然後透過將 `value` 的所有權轉移給 `sort_operations` vector 的方式將其移出閉包。這個閉包只能被呼叫一次；嘗試第二次呼叫它將無法工作，因為這時 `value` 已經不在閉包的環境中，無法被再次插入 `sort_operations` 中！因而，這個閉包只實現了 `FnOnce`。當我們嘗試編譯此程式碼時，會出現錯誤提示：`value` 不能從閉包中移出，因為閉包必須實現 `FnMut`：
 
@@ -216,13 +216,13 @@ impl<T> Option<T> {
 
 報錯指向了閉包體中將 `value` 移出環境的那一行。要修復此問題，我們需要修改閉包體，使其不會將值移出環境。在環境中維護一個計數器，並在閉包體中遞增其值，是計算閉包被呼叫次數的一個更直觀的方法。示例 13-9 中的閉包可以在 `sort_by_key` 中使用，因為它只捕獲了 `num_sort_operations` 計數器的可變引用，因此可以被多次呼叫：
 
-<span class="filename">檔名：src/main.rs</span>
+<Listing number="13-9" file-name="src/main.rs" caption="`sort_by_key` 可以接受 `FnMut` 閉包">
 
 ```rust
 {{#rustdoc_include ../listings/ch13-functional-features/listing-13-09/src/main.rs}}
 ```
 
-<span class="caption">示例 13-9：允許在 `sort_by_key` 上使用一個  `FnMut`  閉包</span>
+</Listing>
 
 當定義或使用涉及閉包的函式或型別時，`Fn` trait 十分重要。在下個小節中，我們將討論迭代器。許多迭代器方法都接收閉包引數，因此在繼續前，請記住這些閉包的細節！
 

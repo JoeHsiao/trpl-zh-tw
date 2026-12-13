@@ -18,39 +18,47 @@
 
 很多 `Vec<T>` 上可用的操作在 `String` 中同樣可用，事實上 `String` 被實現為一個帶有一些額外保證、限制和功能的位元組 vector 的封裝。其中一個同樣作用於 `Vec<T>` 和 `String` 函式的例子是用來新建一個例項的 `new` 函式，如示例 8-11 所示。
 
+<Listing number="8-11" caption="新建一個空的 `String`">
+
 ```rust
 {{#rustdoc_include ../listings/ch08-common-collections/listing-08-11/src/main.rs:here}}
 ```
 
-<span class="caption">示例 8-11：新建一個空的 `String`</span>
+</Listing>
 
 這新建了一個叫做 `s` 的空的字串，接著我們可以向其中載入資料。通常字串會有初始資料，因為我們希望一開始就有這個字串。為此，可以使用 `to_string` 方法，它能用於任何實現了 `Display` trait 的型別，比如字串字面值。示例 8-12 展示了兩個例子。
+
+<Listing number="8-12" caption="使用 `to_string` 方法從字串字面值建立 `String`">
 
 ```rust
 {{#rustdoc_include ../listings/ch08-common-collections/listing-08-12/src/main.rs:here}}
 ```
 
-<span class="caption">示例 8-12：使用 `to_string` 方法從字串字面值建立 `String`</span>
+</Listing>
 
 這些程式碼會建立包含 `initial contents` 的字串。
 
 也可以使用 `String::from` 函式來從字串字面值建立 `String`。示例 8-13 中的程式碼等同於使用 `to_string`。
 
+<Listing number="8-13" caption="使用 `String::from` 函式從字串字面值建立 `String`">
+
 ```rust
 {{#rustdoc_include ../listings/ch08-common-collections/listing-08-13/src/main.rs:here}}
 ```
 
-<span class="caption">示例 8-13：使用 `String::from` 函式從字串字面值建立 `String`</span>
+</Listing>
 
 因為字串應用廣泛，這裡有很多不同的用於字串的通用 API 可供選擇。其中一些可能看起來多餘，不過都有其用武之地！在這個例子中，`String::from` 和 `.to_string` 最終做了完全相同的工作，所以如何選擇就是程式碼風格與可讀性的問題了。
 
 記住字串是 UTF-8 編碼的，所以可以包含任何經過正確編碼的資料，如示例 8-14 所示。
 
+<Listing number="8-14" caption="在字串中儲存不同語言的問候語">
+
 ```rust
 {{#rustdoc_include ../listings/ch08-common-collections/listing-08-14/src/main.rs:here}}
 ```
 
-<span class="caption">示例 8-14：在字串中儲存不同語言的問候語</span>
+</Listing>
 
 所有這些都是有效的 `String` 值。
 
@@ -64,29 +72,35 @@
 
 可以透過 `push_str` 方法來附加字串 slice，從而使 `String` 變長，如示例 8-15 所示。
 
+<Listing number="8-15" caption="使用 `push_str` 方法向 `String` 附加字串 slice">
+
 ```rust
 {{#rustdoc_include ../listings/ch08-common-collections/listing-08-15/src/main.rs:here}}
 ```
 
-<span class="caption">示例 8-15：使用 `push_str` 方法向 `String` 附加字串 slice</span>
+</Listing>
 
 執行這兩行程式碼之後，`s` 將會包含 `foobar`。`push_str` 方法採用字串 slice，因為我們並不需要獲取引數的所有權。例如，示例 8-16 中我們希望在將 `s2` 的內容附加到 `s1` 之後還能使用它。
+
+<Listing number="8-16" caption="將字串 slice 的內容附加到 `String` 後使用它">
 
 ```rust
 {{#rustdoc_include ../listings/ch08-common-collections/listing-08-16/src/main.rs:here}}
 ```
 
-<span class="caption">示例 8-16：將字串 slice 的內容附加到 `String` 後使用它</span>
+</Listing>
 
 如果 `push_str` 方法獲取了 `s2` 的所有權，就不能在最後一行打印出其值了。好在程式碼如我們期望那樣工作！
 
 `push` 方法被定義為獲取一個單獨的字元作為引數，並附加到 `String` 中。示例 8-17 展示了使用 `push` 方法將字母 `l` 加入 `String` 的程式碼。
 
+<Listing number="8-17" caption="使用 `push` 將一個字元加入 `String` 值中">
+
 ```rust
 {{#rustdoc_include ../listings/ch08-common-collections/listing-08-17/src/main.rs:here}}
 ```
 
-<span class="caption">示例 8-17：使用 `push` 將一個字元加入 `String` 值中</span>
+</Listing>
 
 執行這些程式碼之後，`s` 將會包含 `lol`。
 
@@ -96,11 +110,13 @@
 
 通常你會希望將兩個已知的字串合併在一起。一種辦法是像這樣使用 `+` 運算子，如示例 8-18 所示。
 
+<Listing number="8-18" caption="使用 `+` 運算子將兩個 `String` 值合併到一個新的 `String` 值中">
+
 ```rust
 {{#rustdoc_include ../listings/ch08-common-collections/listing-08-18/src/main.rs:here}}
 ```
 
-<span class="caption">示例 8-18：使用 `+` 運算子將兩個 `String` 值合併到一個新的 `String` 值中</span>
+</Listing>
 
 執行完這些程式碼之後，字串 `s3` 將會包含 `Hello, world!`。`s1` 在相加後不再有效的原因，和使用 `s2` 的引用的原因，與使用 `+` 運算子時呼叫的函式簽名有關。`+` 運算子使用了 `add` 函式，這個函式簽名看起來像這樣：
 
@@ -134,11 +150,13 @@ fn add(self, s: &str) -> String {
 
 在很多語言中，透過索引來引用字串中的單獨字元是有效且常見的操作。然而在 Rust 中，如果你嘗試使用索引語法訪問 `String` 的一部分，會出現一個錯誤。考慮一下如示例 8-19 中所示的無效程式碼。
 
+<Listing number="8-19" caption="嘗試對字串使用索引語法">
+
 ```rust,ignore,does_not_compile
 {{#rustdoc_include ../listings/ch08-common-collections/listing-08-19/src/main.rs:here}}
 ```
 
-<span class="caption">示例 8-19：嘗試對字串使用索引語法</span>
+</Listing>
 
 這段程式碼會導致如下錯誤：
 

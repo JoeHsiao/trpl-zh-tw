@@ -2,21 +2,21 @@
 
 [ch04-02-references-and-borrowing.md](https://github.com/rust-lang/book/blob/bb86b1763bdfb823e3e1d52c57020543b0fc7c4a/src/ch04-02-references-and-borrowing.md)
 
-示例 4-5 中的元組程式碼有這樣一個問題：我們必須把 `String` 返回給呼叫函式，這樣在呼叫 `calculate_length` 之後仍然能使用它，因為 `String` 已經被移動進了 `calculate_length`。另一種做法是提供 `String` 值的引用（reference）。**引用**（*reference*）有點像指標，因為它是一個地址，我們可以沿著它訪問儲存在該地址中的資料，而這些資料歸其他變數所有。與指標不同，引用在其生命週期內保證會指向某個特定型別的有效值。
+示例 4-5 中用元組的做法有點麻煩。我們把 `String` 移進了 `calculate_length`，所以呼叫結束後要想繼續使用這個 `String`，就得讓函式把它還給呼叫者。另一種做法是傳入這個 `String` 的**引用**（*reference*）。引用有點像指標，我們可以順著它所指向的地址，訪問由其他變數擁有的資料。Rust 保證，在引用的整個生命週期內，它始終指向某個特定型別的有效值。
 
-下面是如何定義並使用一個（新的）`calculate_length` 函式，它以一個物件的引用作為引數而不是獲取值的所有權：
+下面我們重新定義並呼叫 `calculate_length`，讓它接收一個引用，把值的所有權留給呼叫者：
 
-<span class="filename">檔名：src/main.rs</span>
+<Listing file-name="src/main.rs">
 
 ```rust
 {{#rustdoc_include ../listings/ch04-understanding-ownership/no-listing-07-reference/src/main.rs:all}}
 ```
 
+</Listing>
+
 首先，注意變數宣告和函式返回值中的元組程式碼都消失了。其次，注意我們把 `&s1` 傳給 `calculate_length`，而在函式定義中，我們接收的是 `&String` 而不是 `String`。這些 `&` 符號表示 **引用**；它們讓你引用某個值而不取得它的所有權。圖 4-6 展示了這一概念。
 
-<img alt="Three tables: the table for s contains only a pointer to the table
-for s1. The table for s1 contains the stack data for s1 and points to the
-string data on the heap." src="img/trpl04-06.svg" class="center" />
+<img alt="引用 s 只儲存一個指向 s1 的指標。棧上的 s1 又透過自己的指標指向堆上的字串資料。" src="img/trpl04-06.svg" class="center" />
 
 <span class="caption">圖 4-6：`&String s` 指向 `String s1` 示意圖</span>
 
@@ -38,17 +38,17 @@ string data on the heap." src="img/trpl04-06.svg" class="center" />
 
 變數 `s` 的有效作用域與其他函式引數相同，不過當 `s` 停止使用時，它所指向的值不會被丟棄，因為 `s` 並不擁有它。當函式把引用而不是實際值作為引數時，就不需要透過返回值來交還所有權，因為函式從未擁有過它。
 
-我們將建立一個引用的行為稱為 **借用**（*borrowing*）。正如現實生活中，如果一個人擁有某樣東西，你可以從他那裡借來。當你使用完後，必須還回去。因為我們並不擁有它的所有權。
+我們把建立引用的行為稱為**借用**（*borrowing*）。這就像在生活中向別人借東西。東西的所有權還在對方手裡，所以用完之後得還給人家。
 
 那如果我們嘗試修改借用的變數呢？嘗試示例 4-6 中的程式碼。劇透：這行不通！
 
-<span class="filename">檔名：src/main.rs</span>
+<Listing number="4-6" file-name="src/main.rs" caption="嘗試修改借用的值">
 
 ```rust,ignore,does_not_compile
 {{#rustdoc_include ../listings/ch04-understanding-ownership/listing-04-06/src/main.rs}}
 ```
 
-<span class="caption">示例 4-6：嘗試修改借用的值</span>
+</Listing>
 
 這裡是錯誤：
 
@@ -62,21 +62,25 @@ string data on the heap." src="img/trpl04-06.svg" class="center" />
 
 我們透過一個小調整就能修復示例 4-6 程式碼中的錯誤，允許我們修改一個借用的值，這就是 **可變引用**（*mutable reference*）：
 
-<span class="filename">檔名：src/main.rs</span>
+<Listing file-name="src/main.rs">
 
 ```rust
 {{#rustdoc_include ../listings/ch04-understanding-ownership/no-listing-09-fixes-listing-04-06/src/main.rs}}
 ```
 
+</Listing>
+
 首先，我們必須把 `s` 改成 `mut`。然後在呼叫 `change` 函式時建立一個可變引用 `&mut s`，並更新函式簽名，讓它接收一個可變引用 `some_string: &mut String`。這樣就很清楚地表明，`change` 函式會修改它所借用的值。
 
 可變引用有一個很大的限制：如果你有一個對該變數的可變引用，你就不能再建立對該變數的引用。這些嘗試建立兩個 `s` 的可變引用的程式碼會失敗：
 
-<span class="filename">檔名：src/main.rs</span>
+<Listing file-name="src/main.rs">
 
 ```rust,ignore,does_not_compile
 {{#rustdoc_include ../listings/ch04-understanding-ownership/no-listing-10-multiple-mut-not-allowed/src/main.rs:here}}
 ```
+
+</Listing>
 
 錯誤如下：
 
@@ -132,11 +136,13 @@ Rust 在同時使用可變與不可變引用時也強制採用類似的規則。
 
 讓我們嘗試建立一個懸垂引用，看看 Rust 如何透過一個編譯時錯誤來防止它：
 
-<span class="filename">檔名：src/main.rs</span>
+<Listing file-name="src/main.rs">
 
 ```rust,ignore,does_not_compile
 {{#rustdoc_include ../listings/ch04-understanding-ownership/no-listing-14-dangling-reference/src/main.rs}}
 ```
+
+</Listing>
 
 這裡是錯誤：
 
@@ -153,11 +159,13 @@ for it to be borrowed from
 
 讓我們仔細看看我們的 `dangle` 程式碼的每個階段到底發生了什麼：
 
-<span class="filename">檔名：src/main.rs</span>
+<Listing file-name="src/main.rs">
 
 ```rust,ignore,does_not_compile
 {{#rustdoc_include ../listings/ch04-understanding-ownership/no-listing-15-dangling-reference-annotated/src/main.rs:here}}
 ```
+
+</Listing>
 
 因為 `s` 是在 `dangle` 函式內部建立的，所以當 `dangle` 的程式碼執行完畢後，`s` 就會被釋放。但我們卻嘗試返回對它的引用。這意味著這個引用將指向一個無效的 `String`，這顯然不對！Rust 不允許我們這麼做。
 

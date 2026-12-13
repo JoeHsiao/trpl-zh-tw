@@ -6,13 +6,13 @@
 
 使用 Cargo 新建一個叫做 *rectangles* 的二進位制程式，它獲取以畫素為單位的長方形的寬度和高度，並計算出長方形的面積。示例 5-8 顯示了位於專案的 *src/main.rs* 中的小程式，它剛剛好實現此功能：
 
-<span class="filename">檔名：src/main.rs</span>
+<Listing number="5-8" file-name="src/main.rs" caption="透過分別指定長方形的寬和高的變數來計算長方形面積">
 
 ```rust
 {{#rustdoc_include ../listings/ch05-using-structs-to-structure-related-data/listing-05-08/src/main.rs:all}}
 ```
 
-<span class="caption">示例 5-8：透過分別指定長方形的寬和高的變數來計算長方形面積</span>
+</Listing>
 
 現在使用 `cargo run` 執行程式：
 
@@ -34,13 +34,13 @@
 
 示例 5-9 展示了使用元組的另一個程式版本。
 
-<span class="filename">檔名：src/main.rs</span>
+<Listing number="5-9" file-name="src/main.rs" caption="使用元組來指定長方形的寬高">
 
 ```rust
 {{#rustdoc_include ../listings/ch05-using-structs-to-structure-related-data/listing-05-09/src/main.rs}}
 ```
 
-<span class="caption">示例 5-9：使用元組來指定長方形的寬高</span>
+</Listing>
 
 在某種程度上說，這個程式更好一點了。元組幫助我們增加了一些結構性，並且現在只需傳一個引數。不過在另一方面，這個版本卻有一點不明確了：元組並沒有給出元素的名稱，所以計算變得更費解了，因為不得不使用索引來獲取元組的每一部分。
 
@@ -52,13 +52,13 @@
 
 我們使用結構體為資料命名來為其賦予意義。我們可以將我們正在使用的元組轉換成一個有整體名稱而且每個部分也有對應名字的結構體，如示例 5-10 所示：
 
-<span class="filename">檔名：src/main.rs</span>
+<Listing number="5-10" file-name="src/main.rs" caption="定義 `Rectangle` 結構體">
 
 ```rust
 {{#rustdoc_include ../listings/ch05-using-structs-to-structure-related-data/listing-05-10/src/main.rs}}
 ```
 
-<span class="caption">示例 5-10：定義 `Rectangle` 結構體</span>
+</Listing>
 
 這裡我們定義了一個結構體並稱其為 `Rectangle`。在大括號中定義了欄位 `width` 和 `height`，型別都是 `u32`。接著在 `main` 中，我們建立了一個具體的 `Rectangle` 例項，它的寬是 `30`，高是 `50`。
 
@@ -72,13 +72,13 @@
 
 在除錯程式時打印出 `Rectangle` 例項來檢視其所有欄位的值非常有用。示例 5-11 像前面章節那樣嘗試使用 [`println!` 宏][println]。但這並不行。
 
-<span class="filename">檔名：src/main.rs</span>
+<Listing number="5-11" file-name="src/main.rs" caption="嘗試打印出 `Rectangle` 例項">
 
 ```rust,ignore,does_not_compile
 {{#rustdoc_include ../listings/ch05-using-structs-to-structure-related-data/listing-05-11/src/main.rs}}
 ```
 
-<span class="caption">示例 5-11：嘗試打印出 `Rectangle` 例項</span>
+</Listing>
 
 當我們執行這個程式碼時，會出現帶有如下核心資訊的錯誤：
 
@@ -110,13 +110,13 @@
 
 Rust **確實** 包含了打印出除錯資訊的功能，不過我們必須為結構體顯式選擇這個功能。為此，在結構體定義之前加上外部屬性 `#[derive(Debug)]`，如示例 5-12 所示：
 
-<span class="filename">檔名：src/main.rs</span>
+<Listing number="5-12" file-name="src/main.rs" caption="增加屬性來派生 `Debug` trait，並使用除錯格式列印 `Rectangle` 例項">
 
 ```rust
 {{#rustdoc_include ../listings/ch05-using-structs-to-structure-related-data/listing-05-12/src/main.rs}}
 ```
 
-<span class="caption">示例 5-12：增加屬性來派生 `Debug` trait，並使用除錯格式列印 `Rectangle` 例項</span>
+</Listing>
 
 現在我們再執行這個程式時，就不會有任何錯誤，並會出現如下輸出：
 

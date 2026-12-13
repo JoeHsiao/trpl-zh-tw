@@ -18,25 +18,25 @@
 
 讓我們從下面這個尋找列表中最大值的小程式開始，如示例 10-1 所示：
 
-<span class="filename">檔名：src/main.rs</span>
+<Listing number="10-1" file-name="src/main.rs" caption="在一個數字列表中尋找最大值的函式">
 
 ```rust
 {{#rustdoc_include ../listings/ch10-generic-types-traits-and-lifetimes/listing-10-01/src/main.rs:here}}
 ```
 
-<span class="caption">示例 10-1：在一個數字列表中尋找最大值的函式</span>
+</Listing>
 
 我們把一個整數列表存進變數 `number_list`，再把列表中第一個數字的引用放進名為 `largest` 的變數。然後遍歷列表中的所有數字：如果當前數字比 `largest` 中儲存的數字更大，就更新這個變數中的引用。反之，如果當前數字小於或等於目前為止見到的最大值，這個變數就保持不變，程式碼繼續處理列表中的下一個數字。當列表中所有數字都比較完後，`largest` 就會指向最大值；在這個例子裡，它是 100。
 
 現在我們又接到一個任務：要在兩個不同的數字列表中找出最大值。為此，我們可以選擇把示例 10-1 中的程式碼複製一份，在程式的兩個不同位置使用同樣的邏輯，如示例 10-2 所示：
 
-<span class="filename">檔名：src/main.rs</span>
+<Listing number="10-2" file-name="src/main.rs" caption="尋找**兩個**陣列最大值的程式碼">
 
 ```rust
 {{#rustdoc_include ../listings/ch10-generic-types-traits-and-lifetimes/listing-10-02/src/main.rs}}
 ```
 
-<span class="caption">示例 10-2：尋找**兩個**陣列最大值的程式碼</span>
+</Listing>
 
 雖然這段程式碼能工作，但複製程式碼既繁瑣又容易出錯。而且當我們想修改邏輯時，還得記得去更新多處地方。
 
@@ -44,13 +44,13 @@
 
 在示例 10-3 中，我們把尋找最大值的程式碼提取到了一個名為 `largest` 的函式中。然後呼叫這個函式，來找出示例 10-2 中兩個列表裡的最大值。將來如果我們還有別的 `i32` 值列表，也同樣可以複用這個函式。
 
-<span class="filename">檔名：src/main.rs</span>
+<Listing number="10-3" file-name="src/main.rs" caption="抽象後的尋找兩個數字列表最大值的程式碼">
 
 ```rust
 {{#rustdoc_include ../listings/ch10-generic-types-traits-and-lifetimes/listing-10-03/src/main.rs:here}}
 ```
 
-<span class="caption">示例 10-3：抽象後的尋找兩個數字列表最大值的程式碼</span>
+</Listing>
 
 `largest` 函式有一個名為 `list` 的引數，它表示任何傳給該函式的 `i32` 值切片。因此，當我們呼叫這個函式時，程式碼會執行在我們傳入的具體值上。
 

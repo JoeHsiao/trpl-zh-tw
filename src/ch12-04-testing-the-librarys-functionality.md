@@ -21,25 +21,25 @@
 
 我們會像[第十一章][ch11-anatomy]那樣，在 *src/lib.rs* 中增加一個 `tests` 模組和一個測試函式。測試函式指定了 `search` 函式期望擁有的行為：它會獲取一個需要查詢的字串和用來查詢的文字，並只會返回包含請求的文字行。示例 12-15 展示了這個測試：
 
-<span class="filename">檔名：src/lib.rs</span>
+<Listing number="12-15" file-name="src/lib.rs" caption="建立一個我們期望的 `search` 函式的失敗測試">
 
 ```rust,ignore,does_not_compile
 {{#rustdoc_include ../listings/ch12-an-io-project/listing-12-15/src/lib.rs:here}}
 ```
 
-<span class="caption">示例 12-15：建立一個我們期望的 `search` 函式的失敗測試</span>
+</Listing>
 
 這裡選擇使用 `"duct"` 作為這個測試中需要搜尋的字串。用來搜尋的文字有三行，其中只有一行包含 `"duct"`。（注意雙引號之後的反斜槓，這告訴 Rust 不要在字串字面值內容的開頭加入換行符）我們斷言 `search` 函式的返回值只包含期望的那一行。
 
 現在執行這個測試，它會失敗，因為 `unimplemented!` 宏會以“not implemented”訊息觸發 panic。根據 TDD 的原則，我們先邁出一小步，加入剛好足夠的程式碼，讓函式呼叫不再 panic：把 `search` 函式定義為總是返回一個空 vector，如示例 12-16 所示。然後這個測試應該能夠編譯，並因為空 vector 與包含 `"safe, fast, productive."` 這一行的 vector 不匹配而失敗。
 
-<span class="filename">檔名：src/lib.rs</span>
+<Listing number="12-16" file-name="src/lib.rs" caption="為 `search` 函式新增剛好足夠的定義，使呼叫它時不會 panic">
 
 ```rust,noplayground
 {{#rustdoc_include ../listings/ch12-an-io-project/listing-12-16/src/lib.rs:here}}
 ```
 
-<span class="caption">示例 12-16：為 `search` 函式新增剛好足夠的定義，使呼叫它時不會 panic</span>
+</Listing>
 
 注意需要在 `search` 的簽名中定義一個顯式生命週期 `'a` 並用於 `contents` 引數和返回值。回憶一下[第十章][ch10-lifetimes]中講到生命週期引數指定哪個引數的生命週期與返回值的生命週期相關聯。在這個例子中，我們表明返回的 vector 中應該包含引用引數 `contents`（而不是引數`query`）slice 的字串 slice。
 
@@ -71,13 +71,13 @@ Rust 不可能知道輸出需要使用哪一個引數，所以需要顯式地告
 
 Rust 有一個有助於一行一行遍歷字串的方法，出於方便它被命名為 `lines`，它如示例 12-17 這樣工作。注意這還不能編譯：
 
-<span class="filename">檔名：src/lib.rs</span>
+<Listing number="12-17" file-name="src/lib.rs" caption="遍歷 `contents` 的每一行">
 
 ```rust,ignore,does_not_compile
 {{#rustdoc_include ../listings/ch12-an-io-project/listing-12-17/src/lib.rs:here}}
 ```
 
-<span class="caption">示例 12-17：遍歷 `contents` 的每一行</span>
+</Listing>
 
 `lines` 方法返回一個迭代器。[第十三章][ch13-iterators]會深入瞭解迭代器，不過我們已經在[示例 3-5][ch3-iter] 中見過使用迭代器的方法了，在那裡使用了一個 `for` 迴圈和迭代器在一個集合的每一項上運行了一些程式碼。
 
@@ -85,13 +85,13 @@ Rust 有一個有助於一行一行遍歷字串的方法，出於方便它被命
 
 接下來將會增加檢查當前行是否包含查詢字串的功能。幸運的是，字串型別為此也有一個叫做 `contains` 的實用方法！如示例 12-18 所示在 `search` 函式中加入 `contains` 方法呼叫。注意這仍然不能編譯：
 
-<span class="filename">檔名：src/lib.rs</span>
+<Listing number="12-18" file-name="src/lib.rs" caption="增加檢查文字行是否包含 `query` 中字串的功能">
 
 ```rust,ignore,does_not_compile
 {{#rustdoc_include ../listings/ch12-an-io-project/listing-12-18/src/lib.rs:here}}
 ```
 
-<span class="caption">示例 12-18：增加檢查文字行是否包含 `query` 中字串的功能</span>
+</Listing>
 
 目前，我們正在構建功能。為了讓程式碼能夠編譯，需要從函式體返回一個我們在函式簽名中所宣告的值。
 
@@ -99,13 +99,13 @@ Rust 有一個有助於一行一行遍歷字串的方法，出於方便它被命
 
 為了完成這個函式，我們需要一種方法來儲存要返回的匹配行。為此可以在 `for` 迴圈之前建立一個可變的 vector 並呼叫 `push` 方法在 vector 中存放一個 `line`。在 `for` 迴圈之後，返回這個 vector，如示例 12-19 所示：
 
-<span class="filename">檔名：src/lib.rs</span>
+<Listing number="12-19" file-name="src/lib.rs" caption="儲存匹配的行以便可以返回它們">
 
 ```rust,ignore
 {{#rustdoc_include ../listings/ch12-an-io-project/listing-12-19/src/lib.rs:here}}
 ```
 
-<span class="caption">示例 12-19：儲存匹配的行以便可以返回它們</span>
+</Listing>
 
 現在 `search` 函式應該返回只包含 `query` 的那些行，而測試應該會透過。讓我們執行測試：
 
@@ -115,7 +115,7 @@ Rust 有一個有助於一行一行遍歷字串的方法，出於方便它被命
 
 測試通過了，我們知道它可以工作了！
 
-現在正是可以考慮重構的時機，在保證測試透過，保持功能不變的前提下重構 `search` 函式。`search` 函式中的程式碼並不壞，不過並沒有利用迭代器的一些實用功能。第十三章將回到這個例子並深入探索迭代器並看看如何改進程式碼。
+現在正是重構 `search` 函式的好時機。只要測試一直透過，我們就有把握在重構的過程中保持函式的行為不變。`search` 目前的寫法還不錯，不過沒有用上迭代器的一些實用功能。等到[第十三章][ch13-iterators]深入學習迭代器時，我們會回到這個例子，看看如何改進它。
 
 現在整個程式應該可以工作了！讓我們試一試，首先使用一個只會在艾米莉·狄金森的詩中返回一行的單詞 “frog”：
 

@@ -12,11 +12,13 @@
 
 可以使用 `new` 建立一個空的 `HashMap`，並使用 `insert` 增加元素。在示例 8-20 中我們記錄兩支隊伍的分數，分別是**藍隊**和**黃隊**。藍隊開始有 10 分而黃隊開始有 50 分：
 
+<Listing number="8-20" caption="新建一個雜湊 map 並插入一些鍵值對">
+
 ```rust
 {{#rustdoc_include ../listings/ch08-common-collections/listing-08-20/src/main.rs:here}}
 ```
 
-<span class="caption">示例 8-20：新建一個雜湊 map 並插入一些鍵值對</span>
+</Listing>
 
 注意必須首先 `use` 標準庫中集合部分的 `HashMap`。在這三個常用集合中，`HashMap` 是最不常用的，所以並沒有被 prelude 自動引用。標準庫中對 `HashMap` 的支援也相對較少，例如，並沒有內建的構建宏。
 
@@ -26,11 +28,13 @@
 
 可以透過 `get` 方法並提供對應的鍵來從雜湊 map 中獲取值，如示例 8-21 所示：
 
+<Listing number="8-21" caption="訪問雜湊 map 中儲存的藍隊分數">
+
 ```rust
 {{#rustdoc_include ../listings/ch08-common-collections/listing-08-21/src/main.rs:here}}
 ```
 
-<span class="caption">示例 8-21：訪問雜湊 map 中儲存的藍隊分數</span>
+</Listing>
 
 這裡，`score` 是與藍隊分數相關的值，應為 `10`。`get` 方法返回 `Option<&V>`，如果某個鍵在雜湊 map 中沒有對應的值，`get` 會返回 `None`。程式中透過呼叫 `copied` 方法來獲取一個 `Option<i32>` 而不是 `Option<&i32>`，接著呼叫 `unwrap_or` 在  `scores` 中沒有該鍵所對應的項時將其設定為零。
 
@@ -53,11 +57,13 @@ Blue: 10
 
 對於像 `i32` 這樣的實現了 `Copy` trait 的型別，其值可以複製進雜湊 map。對於像 `String` 這樣擁有所有權的值，其值將被移動而雜湊 map 會成為這些值的所有者，如示例 8-22 所示：
 
+<Listing number="8-22" caption="展示一旦鍵值對被插入後就為雜湊 map 所擁有">
+
 ```rust
 {{#rustdoc_include ../listings/ch08-common-collections/listing-08-22/src/main.rs:here}}
 ```
 
-<span class="caption">示例 8-22：展示一旦鍵值對被插入後就為雜湊 map 所擁有</span>
+</Listing>
 
 當 `insert` 呼叫將 `field_name` 和 `field_value` 移動到雜湊 map 中後，將不能使用這兩個繫結。
 
@@ -73,11 +79,13 @@ Blue: 10
 
 如果我們插入了一個鍵值對，接著用相同的鍵插入一個不同的值，與這個鍵相關聯的舊值將被替換。即便示例 8-23 中的程式碼呼叫了兩次 `insert`，雜湊 map 也只會包含一個鍵值對，因為兩次都是對藍隊的鍵插入的值：
 
+<Listing number="8-23" caption="替換以特定鍵儲存的值">
+
 ```rust
 {{#rustdoc_include ../listings/ch08-common-collections/listing-08-23/src/main.rs:here}}
 ```
 
-<span class="caption">示例 8-23：替換以特定鍵儲存的值</span>
+</Listing>
 
 這會打印出 `{"Blue": 25}`。原始的值 `10` 則被覆蓋了。
 
@@ -89,11 +97,13 @@ Blue: 10
 
 Hash map 為這種場景提供了一個特殊的 API，叫做 `entry`，它接收你想檢查的鍵作為引數。`entry` 方法的返回值是一個名為 `Entry` 的列舉，它表示一個可能存在、也可能不存在的值。假設我們想檢查黃隊這個鍵是否已經有關聯的值。如果沒有，就插入值 `50`；藍隊也是同樣的處理方式。使用 `entry` API 的程式碼如示例 8-24 所示。
 
+<Listing number="8-24" caption="使用 `entry` 方法只在鍵沒有對應一個值時插入">
+
 ```rust
 {{#rustdoc_include ../listings/ch08-common-collections/listing-08-24/src/main.rs:here}}
 ```
 
-<span class="caption">示例 8-24：使用 `entry` 方法只在鍵沒有對應一個值時插入</span>
+</Listing>
 
 `Entry` 上的 `or_insert` 方法被定義為：如果對應 `Entry` 的鍵已經存在，就返回該值的可變引用；如果不存在，就把引數作為這個鍵的新值插入，並返回這個新值的可變引用。這比我們自己手寫邏輯要清晰得多，而且和借用檢查器的配合也更好。
 
@@ -103,11 +113,13 @@ Hash map 為這種場景提供了一個特殊的 API，叫做 `entry`，它接�
 
 另一個常見的雜湊 map 的應用場景是找到一個鍵對應的值並根據舊的值更新它。例如，示例 8-25 中的程式碼計數一些文字中每一個單詞分別出現了多少次。我們使用雜湊 map 以單詞作為鍵並遞增其值來記錄我們遇到過幾次這個單詞。如果是第一次看到某個單詞，就先插入值 `0`。
 
+<Listing number="8-25" caption="透過雜湊 map 儲存單詞和計數來統計出現次數">
+
 ```rust
 {{#rustdoc_include ../listings/ch08-common-collections/listing-08-25/src/main.rs:here}}
 ```
 
-<span class="caption">示例 8-25：透過雜湊 map 儲存單詞和計數來統計出現次數</span>
+</Listing>
 
 這會打印出 `{"world": 2, "hello": 1, "wonderful": 1}`。你可能會看到相同的鍵值對以不同的順序列印：回憶一下[“訪問雜湊 map 中的值”][access]部分中提到遍歷雜湊 map 會以任意順序進行。
 

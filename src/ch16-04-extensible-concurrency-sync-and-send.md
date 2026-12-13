@@ -1,3 +1,6 @@
+<a id="extensible-concurrency-with-the-sync-and-send-traits"></a>
+<a id="extensible-concurrency-with-the-send-and-sync-traits"></a>
+
 ## 使用 `Send` 和 `Sync` trait 的可擴充套件併發
 
 [ch16-04-extensible-concurrency-sync-and-send.md](https://github.com/rust-lang/book/blob/9bd32402af8d3103302650895ec9d129ebfa47e1/src/ch16-04-extensible-concurrency-sync-and-send.md)
@@ -6,17 +9,21 @@ Rust 的併發模型中一個有趣的方面是：我們之前討論的幾乎所
 
 然而，有一些關鍵的併發概念是內嵌於語言本身而非標準庫的，其中就包括 `std::marker` 的 `Send` 和 `Sync` trait。
 
+<a id="allowing-transference-of-ownership-between-threads-with-send"></a>
+
 ### 線上程間轉移所有權
 
-`Send` 標記 trait 表明實現了 `Send` 的型別值的所有權可以線上程間傳送。幾乎所有的 Rust 型別都是`Send` 的，不過有一些例外，包括 `Rc<T>`：這是不能實現 `Send` 的，因為如果克隆了 `Rc<T>` 的值並嘗試將克隆的所有權轉移到另一個執行緒，這兩個執行緒都可能同時更新引用計數。為此，`Rc<T>` 被實現為用於單執行緒場景，這時不需要為擁有執行緒安全的引用計數而付出效能代價。
+`Send` 是一個標記 trait。如果一個型別實現了 `Send`，就可以安全地把這個型別的值的所有權轉移給另一個執行緒。Rust 中幾乎所有的型別都實現了 `Send`，不過也有例外，比如 `Rc<T>`。想象一下，如果我們克隆一個 `Rc<T>`，再把克隆出來的值移到另一個執行緒，兩個執行緒就可能同時更新同一個引用計數。`Rc<T>` 專為單執行緒場景設計，因而省去了保證引用計數執行緒安全所需的效能開銷。
 
 因此，Rust 型別系統和 trait 約束確保永遠也不會意外的將不安全的 `Rc<T>` 線上程間傳送。當嘗試在示例 16-14 中這麼做的時候，會得到錯誤 `the trait Send is not implemented for Rc<Mutex<i32>>`。而使用實現了 `Send` 的 `Arc<T>` 時，程式碼就能成功編譯。
 
 任何完全由 `Send` 的型別組成的型別也會自動被標記為 `Send`。幾乎所有基本型別都是 `Send` 的，除了第二十章將會討論的裸指標（raw pointer）。
 
+<a id="allowing-access-from-multiple-threads-with-sync"></a>
+
 ### 多執行緒訪問
 
-`Sync` 標記 trait 表明一個實現了 `Sync` 的型別可以安全的在多個執行緒中擁有其值的引用。換一種方式來說，對於任意型別 `T`，如果 `&T`（`T` 的不可變引用）實現了 `Send` 的話 `T` 就實現了 `Sync`，這意味著其引用就可以安全的傳送到另一個執行緒。類似於 `Send` 的情況，基本型別都實現了 `Sync`，完全由實現了 `Sync` 的型別組成的型別也實現了 `Sync`。
+如果一個型別實現了標記 trait `Sync`，多個執行緒就能安全地共享這個型別的值的引用。更準確地說，對於任意型別 `T`，當且僅當 `&T` 實現了 `Send` 時，`T` 才實現了 `Sync`。也就是說，我們可以安全地把指向這個值的共享引用傳送給另一個執行緒。和 `Send` 類似，大多數基本型別都實現了 `Sync`。如果一個型別的所有欄位都實現了 `Sync`，通常它也會自動實現 `Sync`。
 
 智慧指標 `Rc<T>` 也沒有實現 `Sync`，原因和它沒有實現 `Send` 時一樣。`RefCell<T>`（第十五章討論過）和相關的 `Cell<T>` 系列型別也沒有實現 `Sync`。`RefCell<T>` 在執行時進行的借用檢查不是執行緒安全的。`Mutex<T>` 實現了 `Sync`，正如[“給 `Mutex<T>` 共享訪問”][shared-access]中講到的，它可以用來在多執行緒間共享訪問。
 

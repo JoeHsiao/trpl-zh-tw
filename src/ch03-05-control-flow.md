@@ -86,13 +86,13 @@
 
 因為 `if` 是一個表示式，我們可以在 `let` 語句的右側使用它，例如在示例 3-2 中：
 
-<span class="filename">檔名：src/main.rs</span>
+<Listing number="3-2" file-name="src/main.rs" caption="將 `if` 表示式的返回值賦給一個變數">
 
 ```rust
 {{#rustdoc_include ../listings/ch03-common-programming-concepts/listing-03-02/src/main.rs}}
 ```
 
-<span class="caption">示例 3-2：將 `if` 表示式的返回值賦給一個變數</span>
+</Listing>
 
 變數 `number` 會繫結到 `if` 表示式結果所產生的那個值。執行這段程式碼看看會發生什麼：
 
@@ -188,13 +188,13 @@ again!
 
 程式經常需要在迴圈中計算某個條件：只要條件為 `true`，迴圈就繼續；當條件不再為 `true` 時，程式就會呼叫 `break` 來停止迴圈。這種迴圈型別可以透過組合 `loop`、`if`、`else` 和 `break` 來實現；如果你願意，現在就可以在程式裡試試看。不過，這種模式實在太常見了，所以 Rust 為它內建了一個語言結構，叫做 `while` 迴圈。在示例 3-3 中，我們使用 `while` 讓程式迴圈三次，每次計數都減一；之後，在迴圈結束後列印另一條訊息並退出。
 
-<span class="filename">檔名：src/main.rs</span>
+<Listing number="3-3" file-name="src/main.rs" caption="當條件為 `true` 時，使用 `while` 迴圈執行程式碼">
 
 ```rust
 {{#rustdoc_include ../listings/ch03-common-programming-concepts/listing-03-03/src/main.rs}}
 ```
 
-<span class="caption">示例 3-3: 當條件為 `true` 時，使用 `while` 迴圈執行程式碼</span>
+</Listing>
 
 這種結構消除了使用 `loop`、`if`、`else` 和 `break` 時原本需要的大量巢狀，因此程式碼會更清晰。只要條件求值為 `true`，程式碼就會繼續執行；否則就退出迴圈。
 
@@ -202,13 +202,13 @@ again!
 
 可以使用 `while` 結構來遍歷集合中的元素，比如陣列。例如，示例 3-4 中的迴圈會列印陣列 `a` 中的每一個元素。
 
-<span class="filename">檔名：src/main.rs</span>
+<Listing number="3-4" file-name="src/main.rs" caption="使用 `while` 迴圈遍歷集合中的每一個元素">
 
 ```rust
 {{#rustdoc_include ../listings/ch03-common-programming-concepts/listing-03-04/src/main.rs}}
 ```
 
-<span class="caption">示例 3-4：使用 `while` 迴圈遍歷集合中的每一個元素</span>
+</Listing>
 
 這裡，程式碼對陣列中的元素進行計數。它從索引 `0` 開始，並接著迴圈直到遇到陣列的最後一個索引（這時，`index < 5` 不再為 `true`）。執行這段程式碼會打印出陣列中的每一個元素：
 
@@ -222,13 +222,13 @@ again!
 
 作為更簡潔的替代方案，可以使用 `for` 迴圈來對一個集合的每個元素執行一些程式碼。`for` 迴圈看起來如示例 3-5 所示：
 
-<span class="filename">檔名：src/main.rs</span>
+<Listing number="3-5" file-name="src/main.rs" caption="使用 `for` 迴圈遍歷集合中的元素">
 
 ```rust
 {{#rustdoc_include ../listings/ch03-common-programming-concepts/listing-03-05/src/main.rs}}
 ```
 
-<span class="caption">示例 3-5：使用 `for` 迴圈遍歷集合中的元素</span>
+</Listing>
 
 執行這段程式碼時，你會看到和示例 3-4 相同的輸出。更重要的是，我們提高了程式碼的安全性，並消除了那種可能因為越過陣列末尾，或遍歷不夠完整而漏掉某些元素所導致的 bug。
 

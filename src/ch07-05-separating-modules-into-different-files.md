@@ -8,23 +8,23 @@
 
 首先把 `front_of_house` 模組提取到它自己的檔案中。刪除 `front_of_house` 模組花括號內的程式碼，只保留 `mod front_of_house;` 宣告，這樣 *src/lib.rs* 就會只剩下示例 7-21 所示的程式碼。注意，在創建出示例 7-22 中的 *src/front_of_house.rs* 檔案之前，這段程式碼都無法編譯。
 
-<span class="filename">檔名：src/lib.rs</span>
+<Listing number="7-21" file-name="src/lib.rs" caption="宣告 `front_of_house` 模組，其內容將位於 *src/front_of_house.rs*">
 
 ```rust,ignore,does_not_compile
 {{#rustdoc_include ../listings/ch07-managing-growing-projects/listing-07-21-and-22/src/lib.rs}}
 ```
 
-<span class="caption">示例 7-21: 宣告 `front_of_house` 模組，其內容將位於 *src/front_of_house.rs*</span>
+</Listing>
 
 接下來，把剛才花括號中的程式碼放進一個名為 *src/front_of_house.rs* 的新檔案中，如示例 7-22 所示。編譯器之所以知道要去這個檔案裡查詢，是因為它在 crate 根中看到了名為 `front_of_house` 的模組宣告。
 
-<span class="filename">檔名：src/front_of_house.rs</span>
+<Listing number="7-22" file-name="src/front_of_house.rs" caption="在 *src/front_of_house.rs* 中定義 `front_of_house` 模組">
 
 ```rust,ignore
 {{#rustdoc_include ../listings/ch07-managing-growing-projects/listing-07-21-and-22/src/front_of_house.rs}}
 ```
 
-<span class="caption">示例 7-22: 在 *src/front_of_house.rs* 中定義 `front_of_house` 模組</span>
+</Listing>
 
 注意，在模組樹中，你只需要用 `mod` 宣告載入某個檔案一次。一旦編譯器知道這個檔案是專案的一部分了，並且因為 `mod` 語句所在的位置而知道這段程式碼位於模組樹的什麼位置，那麼專案中的其他檔案就應該用它宣告位置對應的路徑來引用這段程式碼，這一點會在[“引用模組樹中項的路徑”][paths]部分講到。換句話說，`mod` **不是**某些其他程式語言裡那種 “include” 操作。
 
@@ -32,19 +32,23 @@
 
 要開始移動 `hosting`，先把 *src/front_of_house.rs* 改成只包含 `hosting` 模組的宣告：
 
-<span class="filename">檔名：src/front_of_house.rs</span>
+<Listing file-name="src/front_of_house.rs">
 
 ```rust,ignore
 {{#rustdoc_include ../listings/ch07-managing-growing-projects/no-listing-02-extracting-hosting/src/front_of_house.rs}}
 ```
 
+</Listing>
+
 然後，建立一個 *src/front_of_house* 目錄和一個 *hosting.rs* 檔案，用來放置 `hosting` 模組中的定義：
 
-<span class="filename">檔名：src/front_of_house/hosting.rs</span>
+<Listing file-name="src/front_of_house/hosting.rs">
 
 ```rust,ignore
 {{#rustdoc_include ../listings/ch07-managing-growing-projects/no-listing-02-extracting-hosting/src/front_of_house/hosting.rs}}
 ```
+
+</Listing>
 
 如果我們反而把 *hosting.rs* 放在 *src* 目錄中，編譯器就會認為 *hosting.rs* 裡的程式碼屬於在 crate 根中宣告的 `hosting` 模組，而不是 `front_of_house` 的子模組。編譯器關於“要去哪些檔案中查詢哪些模組程式碼”的規則，使得目錄和檔案結構會更貼近模組樹本身。
 

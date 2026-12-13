@@ -10,13 +10,13 @@
 
 指定引數為函式指標的語法類似於閉包，如示例 20-28 所示，這裡定義了一個 `add_one` 函式用於將其引數加一。`do_twice` 函式獲取兩個引數：一個指向任何獲取一個 `i32` 引數並返回一個 `i32` 的函式指標，和一個 `i32` 值。`do_twice` 函式傳入 `arg` 引數呼叫 `f` 函式兩次，接著將兩次函式呼叫的結果相加。`main` 函式使用 `add_one` 和 `5` 作為引數呼叫 `do_twice`。
 
-<span class="filename">檔名：src/main.rs</span>
+<Listing number="20-28" file-name="src/main.rs" caption="使用 `fn` 型別接受函式指標作為引數">
 
 ```rust
 {{#rustdoc_include ../listings/ch20-advanced-features/listing-20-28/src/main.rs}}
 ```
 
-<span class="caption">示例 20-28: 使用 `fn` 型別接受函式指標作為引數</span>
+</Listing>
 
 這段程式碼會打印出 `The answer is: 12`。`do_twice` 中的 `f` 被指定為一個接受一個 `i32` 引數並返回 `i32` 的 `fn`。接著就可以在 `do_twice` 函式體中呼叫 `f`。在 `main` 中，可以將函式名 `add_one` 作為第一個引數傳遞給 `do_twice`。
 
@@ -28,27 +28,23 @@
 
 作為一個既可以使用內聯定義的閉包又可以使用命名函式的例子，讓我們看看一個標準庫中 `Iterator` trait 提供的 `map` 方法的應用。使用 `map` 函式將一個數字 vector 轉換為一個字串 vector，就可以使用閉包，如示例 20-29 所示：
 
-<figure class="listing">
+<Listing number="20-29" caption="使用閉包和 `map` 方法將數字轉換為字串">
 
 ```rust
 {{#rustdoc_include ../listings/ch20-advanced-features/listing-20-29/src/main.rs:here}}
 ```
 
-<figcaption>示例 20-29：使用閉包和 `map` 方法將數字轉換為字串</figcaption>
-
-</figure>
+</Listing>
 
 或者，也可以把一個函式作為 `map` 的引數來代替閉包。示例 20-30 展示了這種寫法。
 
-<figure class="listing">
+<Listing number="20-30" caption="使用 `String::to_string` 函式配合 `map` 方法將數字轉換為字串">
 
 ```rust
 {{#rustdoc_include ../listings/ch20-advanced-features/listing-20-30/src/main.rs:here}}
 ```
 
-<figcaption>示例 20-30：使用 `String::to_string` 函式配合 `map` 方法將數字轉換為字串</figcaption>
-
-</figure>
+</Listing>
 
 注意這裡必須使用 [“高階 trait”][advanced-traits] 部分講到的完全限定語法，因為存在多個叫做 `to_string` 的函式。
 
@@ -56,15 +52,13 @@
 
 回憶一下第六章 [“列舉值”][enum-values] 部分中定義的每一個列舉成員也變成了一個建構函式。我們可以使用這些建構函式作為實現了閉包 trait 的函式指標，這意味著可以指定建構函式作為接受閉包的方法的引數，如示例 20-31 所示：
 
-<figure class="listing">
+<Listing number="20-31" caption="使用列舉建構函式和 `map` 方法從數字建立 `Status` 例項">
 
 ```rust
 {{#rustdoc_include ../listings/ch20-advanced-features/listing-20-31/src/main.rs:here}}
 ```
 
-<figcaption>示例 20-31：使用列舉建構函式和 `map` 方法從數字建立 `Status` 例項</figcaption>
-
-</figure>
+</Listing>
 
 
 這裡，我們透過 `Status::Value` 的初始化函式，對 `map` 所作用的範圍內每個 `u32` 值建立 `Status::Value` 例項。一些人傾向於函式式風格，一些人喜歡閉包。它們會編譯成相同的程式碼，因此請選擇對你來說更清晰的那一種。
@@ -75,27 +69,23 @@
 
 相反，可以正常地使用第十章所學的 `impl Trait` 語法。可以使用 `Fn`、`FnOnce` 和 `FnMut` 返回任何函式型別。例如，示例 20-32 中的程式碼就可以正常工作。
 
-<figure class="listing">
+<Listing number="20-32" caption="使用 `impl Trait` 語法從函式返回閉包">
 
 ```rust
 {{#rustdoc_include ../listings/ch20-advanced-features/listing-20-32/src/lib.rs}}
 ```
 
-<figcaption>示例 20-32：使用 `impl Trait` 語法從函式返回閉包</figcaption>
-
-</figure>
+</Listing>
 
 然而，正如我們在第十三章 [“推斷和註解閉包型別”][closure-types] 一節中提到的，每個閉包也都有自己獨特的型別。如果你需要處理多個簽名相同但實現不同的函式，就需要為它們使用 trait 物件。來看一下，如果寫出類似示例 20-33 的程式碼，會發生什麼。
 
-<figure class="listing">
+<Listing file-name="src/main.rs" number="20-33" caption="嘗試把不同函式以 `impl Fn` 返回的閉包放進同一個 `Vec<T>`">
 
 ```rust,ignore,does_not_compile
 {{#rustdoc_include ../listings/ch20-advanced-features/listing-20-33/src/main.rs}}
 ```
 
-<figcaption>示例 20-33：建立一個由返回 <code>impl Fn</code> 的函式定義的閉包的 <code>Vec&lt;T&gt;</code></figcaption>
-
-</figure>
+</Listing>
 
 這裡有兩個函式，`returns_closure` 和 `returns_initialized_closure`，它們都返回 `impl Fn(i32) -> i32`。注意它們返回的閉包是不同的，即使它們實現了相同的型別。如果嘗試編譯這段程式碼，Rust 會告訴我們這不可行：
 
@@ -105,15 +95,13 @@
 
 錯誤資訊告訴我們每當返回一個 `impl Trait` Rust 會建立一個獨特的**不透明型別**（*opaque type*），這是一個無法看清 Rust 為我們構建了什麼細節的型別。所以即使這些函式都返回了實現了相同 trait（ `Fn(i32) -> i32`）的閉包，Rust 為我們生成的不透明型別也是不同的。這類似於 Rust 如何為不同的非同步程式碼塊生成不同的具體型別，即使它們有著相同的輸出型別，如第十七章 [“`Pin` 型別與 `Unpin` trait”][future-types] 所示。我們已經多次看到這個問題的解決方案：我們可以使用 trait 物件，如示例 20-34 所示。
 
-<figure class="listing">
+<Listing number="20-34" caption="讓不同函式都返回 `Box<dyn Fn>`，這樣就能把返回的閉包放進同一個 `Vec<T>`">
 
 ```rust
 {{#rustdoc_include ../listings/ch20-advanced-features/listing-20-34/src/main.rs:here}}
 ```
 
-<figcaption>示例 20-34：建立一個由返回 <code>Box&lt;dyn Fn&gt;</code> 的函式定義的閉包的 <code>Vec&lt;T&gt;</code> 以便它們有相同的型別</figcaption>
-
-</figure>
+</Listing>
 
 這段程式碼可以順利編譯。關於 trait 物件的更多內容，請回顧第十八章 [“使用 trait 物件抽象出共享行為”][trait-objects] 一節。
 

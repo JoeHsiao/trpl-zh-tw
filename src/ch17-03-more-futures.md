@@ -1,3 +1,5 @@
+<a id="yielding"></a>
+
 ### 將控制權交還給執行時
 
 [ch17-03-more-futures.md](https://github.com/rust-lang/book/blob/dec931300f1a00e6e26021907192b0634980950c/src/ch17-03-more-futures.md)
@@ -8,33 +10,25 @@
 
 讓我們透過模擬一個長時間執行的操作來展示這種“飢餓”問題，再看看該如何解決。示例 17-14 引入了一個 `slow` 函式。
 
-<figure class="listing">
-
-<span class="file-name">檔名：src/main.rs</span>
+<Listing number="17-14" caption="使用 `thread::sleep` 來模擬緩慢的操作" file-name="src/main.rs">
 
 ```rust
 {{#rustdoc_include ../listings/ch17-async-await/listing-17-14/src/main.rs:slow}}
 ```
 
-<figcaption>示例 17-14：使用 `thread::sleep` 來模擬緩慢的操作</figcaption>
-
-</figure>
+</Listing>
 
 這段程式碼使用的是 `std::thread::sleep`，而不是 `trpl::sleep`，因此呼叫 `slow` 會讓當前執行緒阻塞若干毫秒。我們可以把 `slow` 看作現實世界中那些既耗時又會阻塞的操作的替身。
 
 在示例 17-15 中，我們用 `slow` 來模擬在一對 future 中執行這類 CPU 密集型工作。
 
-<figure class="listing">
-
-<span class="file-name">檔名：src/main.rs</span>
+<Listing number="17-15" caption="呼叫 `slow` 函式來模擬緩慢操作" file-name="src/main.rs">
 
 ```rust
 {{#rustdoc_include ../listings/ch17-async-await/listing-17-15/src/main.rs:slow-futures}}
 ```
 
-<figcaption>示例 17-15：呼叫 `slow` 函式來模擬緩慢操作</figcaption>
-
-</figure>
+</Listing>
 
 每個 future 都會在完成一大串緩慢操作之後，才把控制權交還給執行時。如果你執行這段程式碼，就會看到如下輸出：
 
@@ -61,17 +55,13 @@ copy just the output
 
 實際上，我們已經能在示例 17-15 中看到這種“交接”是如何發生的：如果去掉 `a` future 末尾的 `trpl::sleep`，那麼它會直接完成，而 `b` future *根本不會執行*。讓我們先從 `trpl::sleep` 入手，試著讓這些操作能夠輪流取得進展，如示例 17-16 所示。
 
-<figure class="listing">
-
-<span class="file-name">檔名：src/main.rs</span>
+<Listing number="17-16" caption="使用 `trpl::sleep` 讓操作輪流推進" file-name="src/main.rs">
 
 ```rust
 {{#rustdoc_include ../listings/ch17-async-await/listing-17-16/src/main.rs:here}}
 ```
 
-<figcaption>示例 17-16：使用 `trpl::sleep` 讓操作輪流推進</figcaption>
-
-</figure>
+</Listing>
 
 我們在每次呼叫 `slow` 之間都插入了 `trpl::sleep` 呼叫和 await 點。現在，兩個 future 的工作就交錯在一起了：
 
@@ -97,17 +87,13 @@ copy just the output
 
 但我們其實並不是真的想在這裡*休眠*（*sleep*）；我們只是希望程式儘可能快地前進。我們真正需要的只是把控制權交還給執行時。可以直接透過 `trpl::yield_now` 來做到這一點。在示例 17-17 中，我們把前面的 `trpl::sleep` 全部替換成 `trpl::yield_now`。
 
-<figure class="listing">
-
-<span class="file-name">檔名：src/main.rs</span>
+<Listing number="17-17" caption="使用 `yield_now` 讓操作輪流推進" file-name="src/main.rs">
 
 ```rust
 {{#rustdoc_include ../listings/ch17-async-await/listing-17-17/src/main.rs:yields}}
 ```
 
-<figcaption>示例 17-17：使用 `yield_now` 讓操作輪流推進</figcaption>
-
-</figure>
+</Listing>
 
 這段程式碼不僅更清楚地表達了真實意圖，而且通常也會比使用 `sleep` 快得多，因為像 `sleep` 使用的那類計時器，往往都會受到最小粒度限制。比如我們這裡使用的 `sleep`，即使你傳入的是 1 納秒的 `Duration`，它也至少會睡眠 1 毫秒。再說一次，現代計算機是非常*快*的：1 毫秒裡已經能完成大量工作了！
 
@@ -121,17 +107,13 @@ copy just the output
 
 示例 17-18 展示了我們希望這個 `timeout` 在面對一個緩慢 future 時應該如何工作。
 
-<figure class="listing">
-
-<span class="file-name">檔名：src/main.rs</span>
+<Listing number="17-18" caption="使用我們設想的 `timeout` 為一個緩慢操作設定時間限制" file-name="src/main.rs">
 
 ```rust,ignore,does_not_compile
 {{#rustdoc_include ../listings/ch17-async-await/listing-17-18/src/main.rs:here}}
 ```
 
-<figcaption>示例 17-18：使用我們設想的 `timeout` 為一個緩慢操作設定時間限制</figcaption>
-
-</figure>
+</Listing>
 
 讓我們來實現它。首先先想想 `timeout` 的 API：
 
@@ -144,33 +126,25 @@ copy just the output
 
 <!-- This is not tested because it intentionally does not compile. -->
 
-<figure class="listing">
-
-<span class="file-name">檔名：src/main.rs</span>
+<Listing number="17-19" caption="定義 `timeout` 的簽名" file-name="src/main.rs">
 
 ```rust,ignore,does_not_compile
 {{#rustdoc_include ../listings/ch17-async-await/listing-17-19/src/main.rs:declaration}}
 ```
 
-<figcaption>示例 17-19：定義 `timeout` 的簽名</figcaption>
-
-</figure>
+</Listing>
 
 這樣型別層面的目標就滿足了。接下來想想我們需要的*行為*：我們希望讓傳入的 future 和這個時長“競爭”。可以用 `trpl::sleep` 根據這個時長構造一個計時器 future，再用 `trpl::select` 讓計時器和呼叫者傳入的 future 一起執行。
 
 在示例 17-20 中，我們透過匹配 `trpl::select` 的等待結果來實現 `timeout`。
 
-<figure class="listing">
-
-<span class="file-name">檔名：src/main.rs</span>
+<Listing number="17-20" caption="使用 `select` 和 `sleep` 定義 `timeout`" file-name="src/main.rs">
 
 ```rust
 {{#rustdoc_include ../listings/ch17-async-await/listing-17-20/src/main.rs:implementation}}
 ```
 
-<figcaption>示例 17-20：使用 `select` 和 `sleep` 定義 `timeout`</figcaption>
-
-</figure>
+</Listing>
 
 `trpl::select` 的實現並不是公平的：它總是按引數傳入的順序進行輪詢（其他一些 `select` 實現會隨機選擇先輪詢哪個引數）。因此，我們把 `future_to_try` 作為第一個引數傳給 `select`，好讓它即使在 `max_time` 很短的情況下，也仍然有機會先完成。如果 `future_to_try` 先完成，`select` 會返回 `Left`，其中包含 `future_to_try` 的輸出；如果 `timer` 先完成，`select` 就會返回 `Right`，其中包含計時器的輸出 `()`。
 

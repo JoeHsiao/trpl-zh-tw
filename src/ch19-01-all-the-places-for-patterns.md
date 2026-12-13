@@ -47,21 +47,25 @@ let x = 5;
 
 為了更清楚地看出 `let` 的模式匹配這一面，來看示例 19-1，它在 `let` 中使用模式來解構一個元組。
 
+<Listing number="19-1" caption="使用模式解構元組，並一次建立三個變數">
+
 ```rust
 {{#rustdoc_include ../listings/ch19-patterns-and-matching/listing-19-01/src/main.rs:here}}
 ```
 
-<span class="caption">示例 19-1: 使用模式解構元組，並一次建立三個變數</span>
+</Listing>
 
 這裡，我們讓一個元組去匹配一個模式。Rust 會比較值 `(1, 2, 3)` 和模式 `(x, y, z)`，並發現該值和模式匹配，也就是說，兩邊的元素個數相同；於是 Rust 將 `1` 繫結到 `x`，將 `2` 繫結到 `y`，將 `3` 繫結到 `z`。你可以把這個元組模式看作其中嵌套了三個獨立的變數模式。
 
 如果模式中的元素數量與元組中的元素數量不一致，那麼整體型別就不會匹配，編譯器也會報錯。例如，示例 19-2 展示了試圖用兩個變數去解構一個三個元素的元組，這樣是行不通的。
 
+<Listing number="19-2" caption="錯誤地構造了一個模式，其變數數量與元組中的元素數量不匹配">
+
 ```rust,ignore,does_not_compile
 {{#rustdoc_include ../listings/ch19-patterns-and-matching/listing-19-02/src/main.rs:here}}
 ```
 
-<span class="caption">示例 19-2: 錯誤地構造了一個模式，其變數數量與元組中的元素數量不匹配</span>
+</Listing>
 
 嘗試編譯這段程式碼會得到如下型別錯誤：
 
@@ -79,13 +83,13 @@ let x = 5;
 
 示例 19-3 中的程式碼會根據一系列條件檢查來決定背景色應該是什麼。為了舉例，我們建立了幾個帶硬編碼值的變數；而在真實程式裡，這些值可能來自使用者輸入。
 
-<span class="filename">檔名：src/main.rs</span>
+<Listing number="19-3" file-name="src/main.rs" caption="混合使用 `if let`、`else if`、`else if let` 和 `else`">
 
 ```rust
 {{#rustdoc_include ../listings/ch19-patterns-and-matching/listing-19-03/src/main.rs}}
 ```
 
-<span class="caption">示例 19-3: 混合使用 `if let`、`else if`、`else if let` 和 `else`</span>
+</Listing>
 
 如果使用者指定了喜歡的顏色，就用該顏色作為背景色。如果沒有指定喜歡的顏色，而且今天是星期二，那麼背景色就是綠色。否則，如果使用者把年齡作為字串提供出來，並且我們能夠成功將其解析為數字，那麼背景色就會根據該數字的值變成紫色或橙色。如果這些條件都不滿足，背景色就是藍色。
 
@@ -101,11 +105,13 @@ let x = 5;
 
 與 `if let` 在結構上類似的是 `while let` 條件迴圈，它允許 `while` 迴圈在模式持續匹配期間一直執行。示例 19-4 展示了一個 `while let` 迴圈，它等待執行緒之間傳送的訊息，不過這裡檢查的是 `Result`，而不是 `Option`。
 
+<Listing number="19-4" caption="使用 `while let` 迴圈，只要 `rx.recv()` 返回 `Ok` 就列印值">
+
 ```rust
 {{#rustdoc_include ../listings/ch19-patterns-and-matching/listing-19-04/src/main.rs:here}}
 ```
 
-<span class="caption">示例 19-4: 使用 `while let` 迴圈，只要 `rx.recv()` 返回 `Ok` 就列印值</span>
+</Listing>
 
 這個例子會列印 `1`、`2`，然後是 `3`。`recv` 方法會從通道的接收端取出第一條訊息，並返回 `Ok(value)`。在第十六章第一次見到 `recv` 時，我們是直接對錯誤呼叫 `unwrap`，或者把它當作迭代器配合 `for` 迴圈使用。不過正如示例 19-4 所示，我們也可以使用 `while let`，因為只要傳送端還存在，且不斷有訊息到達，`recv` 每次都會返回 `Ok`；當傳送端斷開連線後，它就會返回 `Err`。
 
@@ -113,11 +119,13 @@ let x = 5;
 
 在 `for` 迴圈中，緊跟在 `for` 關鍵字後面的值就是一個模式。例如，在 `for x in y` 中，`x` 就是那個模式。示例 19-5 展示瞭如何在 `for` 迴圈中使用模式來解構一個元組。
 
+<Listing number="19-5" caption="在 `for` 迴圈中使用模式來解構一個元組">
+
 ```rust
 {{#rustdoc_include ../listings/ch19-patterns-and-matching/listing-19-05/src/main.rs:here}}
 ```
 
-<span class="caption">示例 19-5: 在 `for` 迴圈中使用模式來解構一個元組</span>
+</Listing>
 
 示例 19-5 中的程式碼會打印出如下內容：
 
@@ -131,21 +139,23 @@ let x = 5;
 
 函式引數也可以是模式。示例 19-6 中的程式碼聲明瞭一個名為 `foo` 的函式，它接收一個名為 `x`、型別為 `i32` 的引數；到現在為止，這種寫法應該已經很熟悉了。
 
+<Listing number="19-6" caption="在引數中使用模式的函式簽名">
+
 ```rust
 {{#rustdoc_include ../listings/ch19-patterns-and-matching/listing-19-06/src/main.rs:here}}
 ```
 
-<span class="caption">示例 19-6: 在引數中使用模式的函式簽名</span>
+</Listing>
 
 `x` 這一部分就是一個模式！就像我們在 `let` 中做的那樣，也可以在函式引數中用模式匹配一個元組。示例 19-7 展示了在向函式傳參時如何拆開元組中的值。
 
-<span class="filename">檔名：src/main.rs</span>
+<Listing number="19-7" file-name="src/main.rs" caption="一個在引數中解構元組的函式">
 
 ```rust
 {{#rustdoc_include ../listings/ch19-patterns-and-matching/listing-19-07/src/main.rs}}
 ```
 
-<span class="caption">示例 19-7: 一個在引數中解構元組的函式</span>
+</Listing>
 
 這段程式碼會列印 `Current location: (3, 5)`。值 `&(3, 5)` 會匹配模式 `&(x, y)`，因此 `x` 的值是 `3`，`y` 的值是 `5`。
 

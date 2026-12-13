@@ -8,6 +8,8 @@
 
 讓我們透過遵循內部可變性模式的 `RefCell<T>` 型別來探索這個概念。
 
+<a id="enforcing-borrowing-rules-at-runtime-with-refcellt"></a>
+
 ### 在執行時強制借用規則
 
 不同於 `Rc<T>`，`RefCell<T>` 代表其資料的唯一的所有權。那麼是什麼讓 `RefCell<T>` 不同於像 `Box<T>` 這樣的型別呢？回憶一下第四章所學的借用規則：
@@ -33,6 +35,8 @@
 
 在不可變值內部改變值就是**內部可變性**（_interior mutability_）模式。讓我們看看何時內部可變性是有用的，並討論這是如何成為可能的。
 
+<a id="interior-mutability-a-mutable-borrow-to-an-immutable-value"></a>
+
 ### 使用內部可變性
 
 借用規則的一個推論是當有一個不可變值時，不能可變地借用它。例如，如下程式碼不能編譯：
@@ -51,6 +55,8 @@
 
 讓我們透過一個實際的例子來探索何處可以使用 `RefCell<T>` 來修改不可變值並看看為何這麼做是有意義的。
 
+<a id="a-use-case-for-interior-mutability-mock-objects"></a>
+
 #### 使用 mock 物件測試
 
 有時在測試中程式設計師會用某個型別替換另一個型別，以便觀察特定的行為並斷言它是被正確實現的。這個佔位符型別被稱為 **測試替身**（_test double_）。就像電影製作中的替身演員（_stunt double_）一樣，替代演員完成高難度的場景。測試替身在執行測試時替代某個型別。**mock 物件** 是特定型別的測試替身，它們記錄測試過程中發生了什麼以便可以斷言操作是正確的。
@@ -61,25 +67,25 @@ Rust 並不像其他語言那樣在標準庫中提供內建的物件模型，Rus
 
 該庫只提供記錄與最大值的差距，以及何種情況傳送什麼訊息的功能。使用此庫的程式則期望提供實際傳送訊息的機制：程式可以選擇記錄一條訊息、傳送 email、傳送簡訊等等。庫本身無需知道這些細節；只需實現其提供的 `Messenger` trait 即可。示例 15-20 展示了庫程式碼：
 
-<span class="filename">檔名：src/lib.rs</span>
+<Listing number="15-20" file-name="src/lib.rs" caption="一個記錄某個值與最大值差距的庫，並根據此值的特定級別發出警告">
 
 ```rust,noplayground
 {{#rustdoc_include ../listings/ch15-smart-pointers/listing-15-20/src/lib.rs}}
 ```
 
-<span class="caption">示例 15-20：一個記錄某個值與最大值差距的庫，並根據此值的特定級別發出警告</span>
+</Listing>
 
 這些程式碼中一個重要部分是擁有一個方法 `send` 的 `Messenger` trait，其獲取一個 `self` 的不可變引用和文字資訊。這個 trait 是 mock 物件所需要實現的介面庫，這樣 mock 就能像一個真正的物件那樣使用了。另一個重要的部分是我們需要測試 `LimitTracker` 的 `set_value` 方法的行為。可以改變傳遞的 `value` 引數的值，不過 `set_value` 並沒有返回任何可供斷言的值。我們希望能夠說，如果我們建立一個實現了 `Messenger` trait 和具有特定 `max` 值的 `LimitTracker` 時，當傳遞不同 `value` 值時，訊息傳送者應被告知傳送合適的訊息。
 
 我們所需的 mock 物件是，呼叫 `send` 並不實際傳送 email 或訊息，而是隻記錄資訊被通知要傳送了。可以新建一個 mock 物件例項，用其建立 `LimitTracker`，呼叫 `LimitTracker` 的 `set_value` 方法，然後檢查 mock 物件是否有我們期望的訊息。示例 15-21 展示了一個如此嘗試的 mock 物件實現，不過借用檢查器並不允許：
 
-<span class="filename">檔名：src/lib.rs</span>
+<Listing number="15-21" file-name="src/lib.rs" caption="嘗試實現 `MockMessenger`，借用檢查器不允許這麼做">
 
 ```rust,ignore,does_not_compile
 {{#rustdoc_include ../listings/ch15-smart-pointers/listing-15-21/src/lib.rs:here}}
 ```
 
-<span class="caption">示例 15-21：嘗試實現 `MockMessenger`，借用檢查器不允許這麼做</span>
+</Listing>
 
 測試程式碼定義了一個 `MockMessenger` 結構體，其 `sent_messages` 欄位為一個 `String` 值的 `Vec` 用來記錄被告知傳送的訊息。我們還定義了一個關聯函式 `new` 以便於新建從空訊息列表開始的 `MockMessenger` 值。接著為 `MockMessenger` 實現 `Messenger` trait 這樣就可以為 `LimitTracker` 提供一個 `MockMessenger`。在 `send` 方法的定義中，獲取傳入的訊息作為引數並儲存在 `MockMessenger` 的 `sent_messages` 列表中。
 
@@ -96,13 +102,13 @@ Rust 並不像其他語言那樣在標準庫中提供內建的物件模型，Rus
 
 這正是內部可變性可以派上用場的地方！我們會把 `sent_messages` 儲存在一個 `RefCell<T>` 裡，然後 `send` 方法就能修改 `sent_messages` 來儲存我們見到的訊息。示例 15-22 展示了它的寫法：
 
-<span class="filename">檔名：src/lib.rs</span>
+<Listing number="15-22" file-name="src/lib.rs" caption="使用 `RefCell<T>` 能夠在外部值被認為是不可變的情況下修改內部值">
 
 ```rust,noplayground
 {{#rustdoc_include ../listings/ch15-smart-pointers/listing-15-22/src/lib.rs:here}}
 ```
 
-<span class="caption">示例 15-22：使用 `RefCell<T>` 能夠在外部值被認為是不可變的情況下修改內部值</span>
+</Listing>
 
 現在 `sent_messages` 欄位的型別是 `RefCell<Vec<String>>` 而不是 `Vec<String>`。在 `new` 函式中在空 vector 外層建立了一個 `RefCell<Vec<String>>` 例項。
 
@@ -112,7 +118,9 @@ Rust 並不像其他語言那樣在標準庫中提供內建的物件模型，Rus
 
 現在我們見識瞭如何使用 `RefCell<T>`，讓我們研究一下它怎樣工作的！
 
-### 在執行時記錄借用
+<a id="keeping-track-of-borrows-at-runtime-with-refcellt"></a>
+
+#### 在執行時記錄借用
 
 當建立不可變和可變引用時，我們分別使用 `&` 和 `&mut` 語法。對於 `RefCell<T>` 來說，則是 `borrow` 和 `borrow_mut` 方法，這屬於 `RefCell<T>` 安全 API 的一部分。`borrow` 方法返回 `Ref<T>` 型別的智慧指標，`borrow_mut` 方法返回 `RefMut<T>` 型別的智慧指標。這兩個型別都實現了 `Deref`，所以可以當作常規引用對待。
 
@@ -120,13 +128,13 @@ Rust 並不像其他語言那樣在標準庫中提供內建的物件模型，Rus
 
 如果我們嘗試違反這些規則，相比引用時的編譯時錯誤，`RefCell<T>` 的實現會在執行時出現 panic。示例 15-23 展示了對示例 15-22 中 `send` 實現的修改，這裡我們故意嘗試在相同作用域建立兩個可變借用以便演示 `RefCell<T>` 不允許我們在執行時這麼做。
 
-<span class="filename">檔名：src/lib.rs</span>
+<Listing number="15-23" file-name="src/lib.rs" caption="在同一作用域中建立兩個可變引用並觀察 `RefCell<T>` 將會 panic">
 
 ```rust,ignore,panics
 {{#rustdoc_include ../listings/ch15-smart-pointers/listing-15-23/src/lib.rs:here}}
 ```
 
-<span class="caption">示例 15-23：在同一作用域中建立兩個可變引用並觀察 `RefCell<T>` 將會 panic</span>
+</Listing>
 
 這裡為 `borrow_mut` 返回的 `RefMut` 智慧指標建立了 `one_borrow` 變數。接著用相同的方式在變數 `two_borrow` 建立了另一個可變借用。這會在相同作用域中建立兩個可變引用，這是不允許的。當執行庫的測試時，示例 15-23 編譯時不會有任何錯誤，不過測試會失敗：
 
@@ -138,19 +146,22 @@ Rust 並不像其他語言那樣在標準庫中提供內建的物件模型，Rus
 
 像這裡這樣選擇在執行時而不是編譯時捕獲借用錯誤，意味著你可能會在開發過程的更後期才發現錯誤，甚至直到程式碼部署到生產環境後才暴露出來。與此同時，你的程式碼還會因為在執行時而不是編譯時跟蹤借用而承擔一點執行時效能開銷。不過，使用 `RefCell<T>` 能讓我們在只允許不可變值的上下文中，寫出一個可以修改自身來記錄訊息的 mock 物件。儘管存在這些權衡，`RefCell<T>` 仍能提供比常規引用更多的能力。
 
+<a id="having-multiple-owners-of-mutable-data-by-combining-rc-t-and-ref-cell-t"></a>
+<a id="allowing-multiple-owners-of-mutable-data-with-rct-and-refcellt"></a>
+
 ### 允許多個可變資料所有者
 
 `RefCell<T>` 的一個常見用法是與 `Rc<T>` 結合。回憶一下 `Rc<T>` 允許對相同資料有多個所有者，不過只能提供資料的不可變訪問。如果有一個儲存了 `RefCell<T>` 的 `Rc<T>` 的話，就可以得到有多個所有者**並且**可以修改的值了！
 
 例如，回憶示例 15-18 中的 cons list 例子，我們使用 `Rc<T>` 讓多個列表共享另一個列表的所有權。由於 `Rc<T>` 只持有不可變值，所以一旦建立這些列表之後，就無法再修改其中的值。現在讓我們加入 `RefCell<T>`，藉助它來修改列表中的值。示例 15-24 展示了：透過在 `Cons` 定義中使用 `RefCell<T>`，我們就能修改所有列表中儲存的值：
 
-<span class="filename">檔名：src/main.rs</span>
+<Listing number="15-24" file-name="src/main.rs" caption="使用 `Rc<RefCell<i32>>` 建立可以修改的 `List`">
 
 ```rust
 {{#rustdoc_include ../listings/ch15-smart-pointers/listing-15-24/src/main.rs}}
 ```
 
-<span class="caption">示例 15-24：使用 `Rc<RefCell<i32>>` 建立可以修改的 `List`</span>
+</Listing>
 
 這裡建立了一個 `Rc<RefCell<i32>>` 例項並儲存在變數 `value` 中以便之後直接訪問。接著在 `a` 中用包含 `value` 的 `Cons` 變體建立了一個 `List`。需要克隆 `value` 以便 `a` 和 `value` 都能擁有其內部值 `5` 的所有權，而不是將所有權從 `value` 移動到 `a` 或者讓 `a` 借用 `value`。
 

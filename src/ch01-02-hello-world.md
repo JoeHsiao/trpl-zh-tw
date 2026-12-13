@@ -2,9 +2,9 @@
 
 [ch01-02-hello-world.md](https://github.com/rust-lang/book/blob/d46785983db2d2f94ca3d571db2cfbad0f5ad3e6/src/ch01-02-hello-world.md)
 
-既然安裝好了 Rust，是時候來編寫第一個 Rust 程式了。當學習一門新語言的時候，使用該語言在螢幕上列印 `Hello, world!` 是一項傳統，我們將沿用這一傳統！
+既然已經安裝好了 Rust，是時候編寫你的第一個 Rust 程式了！學習一門新語言時，按慣例我們會先寫一個小程式，在螢幕上列印 `Hello, world!`。這裡也不例外。
 
-> 注意：本書假設你熟悉基本的命令列操作。Rust 對於你的編輯器、工具，以及程式碼位於何處並沒有特定的要求，如果你更傾向於使用整合開發環境（IDE），而不是命令列，請儘管使用你喜歡的 IDE。目前很多 IDE 都在一定程度上支援 Rust；檢視 IDE 文件以瞭解更多細節。Rust 團隊一直致力於藉助 `rust-analyzer` 提供強大的 IDE 支援。詳見[附錄 D][devtools]<!-- ignore -->。
+> 注意：本書假設你熟悉基本的命令列操作。Rust 對你使用的編輯器、工具以及存放程式碼的位置都沒有特別的要求。如果你更習慣用整合開發環境（IDE），儘管使用自己喜歡的 IDE。如今，許多 IDE 都在一定程度上支援 Rust，詳情請查閱相應的文件。Rust 團隊一直致力於透過 `rust-analyzer` 為 IDE 提供出色的 Rust 支援。詳見[附錄 D][devtools]<!-- ignore -->。
 
 <a id="creating-a-project-directory"></a>
 
@@ -40,9 +40,7 @@ $ cd hello_world
 
 現在開啟剛建立的 *main.rs* 檔案，輸入示例 1-1 中的程式碼。
 
-<figure class="listing">
-
-<span class="file-name">檔名：main.rs</span>
+<Listing number="1-1" file-name="main.rs" caption="一個列印 `Hello, world!` 的程式">
 
 ```rust
 fn main() {
@@ -50,9 +48,7 @@ fn main() {
 }
 ```
 
-<figcaption>示例 1-1：一個列印 `Hello, world!` 的程式</figcaption>
-
-</figure>
+</Listing>
 
 
 儲存檔案，並回到當前目錄為 *~/projects/hello_world* 的終端視窗。在 Linux 或 macOS 上，輸入如下命令，編譯並執行檔案：
@@ -91,7 +87,7 @@ fn main() {
 
 函式體被包裹在 `{}` 中。Rust 要求所有函式體都要用花括號包裹起來。一般來說，將左花括號與函式宣告置於同一行並以空格分隔，是良好的程式碼風格。
 
-> 注：如果你希望在 Rust 專案中保持一種標準風格，可以使用名為 `rustfmt` 的自動格式化工具將程式碼格式化為特定的風格（更多內容詳見[附錄 D][devtools] 中的 `rustfmt`<!-- ignore -->）。Rust 團隊已經在標準的 Rust 發行版中包含了這個工具，就像 `rustc` 一樣。所以它應該已經安裝在你的電腦中了！
+> 注意：如果你希望 Rust 專案的程式碼風格保持一致，可以用 `rustfmt` 自動格式化程式碼（詳見[附錄 D][devtools] 中關於 `rustfmt` 的介紹<!-- ignore -->）。和 `rustc` 一樣，`rustfmt` 隨 Rust 標準發行版一起提供，所以你的電腦上應該已經裝好它了！
 
 在 `main` 函式體中有如下程式碼：
 

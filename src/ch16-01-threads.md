@@ -18,13 +18,13 @@ Rust 嘗試減輕使用執行緒的負面影響。不過在多執行緒上下文
 
 為了建立一個新執行緒，需要呼叫 `thread::spawn` 函式並傳遞一個閉包（第十三章學習了閉包），並在其中包含希望在新執行緒執行的程式碼。示例 16-1 中的例子在主執行緒列印了一些文字而另一些文字則由新執行緒列印：
 
-<span class="filename">檔名：src/main.rs</span>
+<Listing number="16-1" file-name="src/main.rs" caption="建立一個列印某些內容的新執行緒同時主執行緒列印其它內容">
 
 ```rust
 {{#rustdoc_include ../listings/ch16-fearless-concurrency/listing-16-01/src/main.rs}}
 ```
 
-<span class="caption">示例 16-1: 建立一個列印某些內容的新執行緒同時主執行緒列印其它內容</span>
+</Listing>
 
 注意當 Rust 程式的主執行緒結束時，所有新執行緒也會結束，而不管其是否執行完畢。這個程式的輸出可能每次都略有不同，不過它大體上看起來像這樣：
 
@@ -44,19 +44,21 @@ hi number 5 from the spawned thread!
 
 如果執行程式碼只看到了主執行緒的輸出，或沒有出現重疊列印的現象，嘗試增大區間 (變數 `i` 的範圍) 來增加作業系統切換執行緒的機會。
 
+<a id="waiting-for-all-threads-to-finish-using-join-handles"></a>
+
 ### 等待所有執行緒結束
 
 由於主執行緒結束，示例 16-1 中的程式碼大部分時候不光會提早結束新建執行緒，因為無法保證執行緒執行的順序，我們甚至不能實際保證新建執行緒會被執行！
 
 可以透過將 `thread::spawn` 的返回值儲存在變數中來修復新建執行緒部分沒有執行或者完全沒有執行的問題。`thread::spawn` 的返回值型別是 `JoinHandle<T>`。`JoinHandle<T>` 是一個擁有所有權的值，當對其呼叫 `join` 方法時，它會等待其執行緒結束。示例 16-2 展示瞭如何使用示例 16-1 中建立的執行緒的 `JoinHandle<T>` 並呼叫 `join` 來確保新建執行緒在 `main` 退出前結束執行。
 
-<span class="filename">檔名：src/main.rs</span>
+<Listing number="16-2" file-name="src/main.rs" caption="從 `thread::spawn` 儲存一個 `JoinHandle<T>` 以確保該執行緒能夠執行至結束">
 
 ```rust
 {{#rustdoc_include ../listings/ch16-fearless-concurrency/listing-16-02/src/main.rs}}
 ```
 
-<span class="caption">示例 16-2: 從 `thread::spawn` 儲存一個 `JoinHandle<T>` 以確保該執行緒能夠執行至結束</span>
+</Listing>
 
 對控制代碼呼叫 `join` 會阻塞當前正在執行的執行緒，直到該控制代碼所代表的執行緒結束。**阻塞**（*blocking*）一個執行緒，意味著這個執行緒會被阻止繼續工作或退出。因為我們把 `join` 呼叫放在主執行緒的 `for` 迴圈之後，執行示例 16-2 時應該會得到類似如下的輸出：
 
@@ -80,11 +82,13 @@ hi number 9 from the spawned thread!
 
 不過讓我們看看將 `handle.join()` 移動到 `main` 中 `for` 迴圈之前會發生什麼，如下：
 
-<span class="filename">檔名：src/main.rs</span>
+<Listing file-name="src/main.rs">
 
 ```rust
 {{#rustdoc_include ../listings/ch16-fearless-concurrency/no-listing-01-join-too-early/src/main.rs}}
 ```
+
+</Listing>
 
 主執行緒會等待直到新建執行緒執行完畢之後才開始執行 `for` 迴圈，所以輸出將不會交替出現，如下所示：
 
@@ -112,13 +116,13 @@ hi number 4 from the main thread!
 
 注意示例 16-1 中傳遞給 `thread::spawn` 的閉包並沒有任何引數：並沒有在新建執行緒程式碼中使用任何主執行緒的資料。為了在新建執行緒中使用來自於主執行緒的資料，需要新建執行緒的閉包獲取它需要的值。示例 16-3 展示了一個嘗試在主執行緒中建立一個 vector 並用於新建執行緒的例子，不過這麼寫還不能工作，如下所示：
 
-<span class="filename">檔名：src/main.rs</span>
+<Listing number="16-3" file-name="src/main.rs" caption="嘗試在另一個執行緒使用主執行緒建立的 vector">
 
 ```rust,ignore,does_not_compile
 {{#rustdoc_include ../listings/ch16-fearless-concurrency/listing-16-03/src/main.rs}}
 ```
 
-<span class="caption">示例 16-3: 嘗試在另一個執行緒使用主執行緒建立的 vector</span>
+</Listing>
 
 閉包使用了 `v`，所以閉包會捕獲 `v` 並使其成為閉包環境的一部分。因為 `thread::spawn` 在一個新執行緒中執行這個閉包，所以可以在新執行緒中訪問 `v`。然而當編譯這個例子時，會得到如下錯誤：
 
@@ -130,13 +134,13 @@ Rust 會**推斷**如何捕獲 `v`，因為 `println!` 只需要 `v` 的引用�
 
 示例 16-4 展示了一個 `v` 的引用很有可能不再有效的場景：
 
-<span class="filename">檔名：src/main.rs</span>
+<Listing number="16-4" file-name="src/main.rs" caption="一個具有閉包的執行緒，嘗試使用一個在主執行緒中被回收的引用 `v`">
 
 ```rust,ignore,does_not_compile
 {{#rustdoc_include ../listings/ch16-fearless-concurrency/listing-16-04/src/main.rs}}
 ```
 
-<span class="caption">示例 16-4: 一個具有閉包的執行緒，嘗試使用一個在主執行緒中被回收的引用 `v`</span>
+</Listing>
 
 如果 Rust 允許這段程式碼執行，則新建執行緒可能會立刻被轉移到後臺並完全沒有機會執行。新建執行緒內部有一個 `v` 的引用，不過主執行緒立刻就使用第十五章討論的 `drop` 丟棄了 `v`。接著當新建執行緒開始執行，`v` 已不再有效，所以其引用也是無效的。噢，這太糟了！
 
@@ -151,13 +155,13 @@ help: to force the closure to take ownership of `v` (and any other referenced va
 
 透過在閉包之前增加 `move` 關鍵字，我們強制閉包獲取其使用的值的所有權，而不是任由 Rust 推斷它應該借用值。示例 16-5 中展示的對示例 16-3 程式碼的修改，就能按預期編譯並執行：
 
-<span class="filename">檔名：src/main.rs</span>
+<Listing number="16-5" file-name="src/main.rs" caption="使用 `move` 關鍵字強制獲取它使用的值的所有權">
 
 ```rust
 {{#rustdoc_include ../listings/ch16-fearless-concurrency/listing-16-05/src/main.rs}}
 ```
 
-<span class="caption">示例 16-5: 使用 `move` 關鍵字強制獲取它使用的值的所有權</span>
+</Listing>
 
 我們可能希望嘗試同樣的方法來修復示例 16-4 中的程式碼，其主執行緒使用 `move` 閉包呼叫了 `drop`。然而這個修復行不通，因為示例 16-4 所嘗試的操作由於一個不同的原因而不被允許。如果為閉包增加 `move`，將會把 `v` 移動進閉包的環境中，如此將不能在主執行緒中對其呼叫 `drop` 了。我們會得到如下不同的編譯錯誤：
 

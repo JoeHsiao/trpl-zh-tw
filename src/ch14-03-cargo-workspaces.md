@@ -103,13 +103,13 @@ Cargo 並不會假定工作空間中的 crate 會彼此依賴，因此我們需�
 
 接下來，讓我們在 `adder` crate 中使用 `add_one` crate 裡的 `add_one` 函式。開啟 *adder/src/main.rs* 檔案，並將 `main` 函式改為呼叫 `add_one`，如示例 14-7 所示。
 
-<span class="filename">檔名：adder/src/main.rs</span>
+<Listing number="14-7" file-name="adder/src/main.rs" caption="在 `adder` crate 中使用 `add_one` 庫 crate">
 
 ```rust,ignore
 {{#rustdoc_include ../listings/ch14-more-about-cargo/listing-14-07/add/adder/src/main.rs}}
 ```
 
-<span class="caption">示例 14-7：在 `adder` crate 中使用 `add_one` 庫 crate</span>
+</Listing>
 
 在頂層 *add* 目錄中執行 `cargo build` 來構建工作空間！
 
@@ -132,7 +132,9 @@ Hello, world! 10 plus one is 11!
 這會執行 *adder/src/main.rs* 中的程式碼，其依賴 `add_one` crate。
 
 
-#### 依賴外部包
+<a id="depending-on-an-external-package-in-a-workspace"></a>
+
+### 依賴外部包
 
 注意，工作空間只在頂層有一個 *Cargo.lock* 檔案，而不是讓每個 crate 目錄裡都各自有一個 *Cargo.lock*。這能確保所有 crate 使用的都是同一個版本的依賴。如果我們把 `rand` 包同時加到 _adder/Cargo.toml_ 和 _add_one/Cargo.toml_ 中，Cargo 會把它們都解析為同一個 `rand` 版本，並把結果記錄到唯一的 _Cargo.lock_ 中。讓工作空間中的所有 crate 使用相同依賴，意味著這些 crate 會始終彼此相容。現在我們先把 `rand` crate 加到 *add_one/Cargo.toml* 的 `[dependencies]` 部分，以便能在 `add_one` crate 中使用它：
 
@@ -181,7 +183,7 @@ error[E0432]: unresolved import `rand`
 
 如果工作空間中的 crate 為同一個依賴指定了彼此不相容的版本，Cargo 仍然會分別解析它們，但會盡量把版本數量控制得儘可能少。
 
-#### 為工作空間增加測試
+### 為工作空間增加測試
 
 作為另一個改進，讓我們為 `add_one` crate 中的 `add_one::add_one` 函式增加一個測試：
 

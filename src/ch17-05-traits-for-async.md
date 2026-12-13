@@ -1,8 +1,12 @@
+<a id="digging-into-the-traits-for-async"></a>
+
 ## 深入理解 async 相關的 trait
 
 [ch17-05-traits-for-async.md](https://github.com/rust-lang/book/blob/1500248d8f230566e4ec9f27fcbb8fe9e2898ab1/src/ch17-05-traits-for-async.md)
 
-貫穿本章，我們以各種方式使用了 `Future`、`Stream` 和 `StreamExt` trait。不過到目前為止，我們一直刻意沒有太深入它們究竟是如何工作的、又是如何彼此配合的。對日常 Rust 程式設計來說，這通常完全沒問題。不過有時你會遇到一些場景，在那裡你需要額外理解這些 trait 的更多細節，以及 `Pin` 型別和 `Unpin` trait。在這一節裡，我們會適度深入，足夠幫助你應對這些情況，但把*真正*深入的內容留給其他文件。
+本章中，我們已經用各種方式使用過 `Future`、`Stream` 和 `StreamExt` 這幾個 trait，卻一直沒有深究它們各自如何工作，又如何相互配合。日常編寫 Rust 程式碼時，知道怎麼用通常就夠了。不過有時，你還需要了解它們的一些細節，以及 `Pin` 型別和 `Unpin` trait。本節會介紹應對這些情況所需的知識。想要進一步深究的話，可以參考其他文件。
+
+<a id="future"></a>
 
 ### `Future` trait
 
@@ -71,21 +75,20 @@ loop {
 
 至於執行時具體是怎麼做到這一點的，已經超出了本書的範圍。不過關鍵是看清 future 的基本機制：執行時會去*輪詢*它所負責的每個 future，而當 future 還沒準備好時，就讓它重新休眠。
 
+<a id="pinning-and-the-pin-and-unpin-traits"></a>
+<a id="the-pin-and-unpin-traits"></a>
+
 ### `Pin` 型別與 `Unpin` trait
 
 回到示例 17-13，我們使用過 `trpl::join!` 宏來等待三個 future。不過，更常見的情況是你會有一個集合，比如一個向量，其中包含若干個 future，而這些 future 的個數要到執行時才知道。讓我們把示例 17-13 改成示例 17-23 中的程式碼：把這三個 future 放進一個向量裡，再呼叫 `trpl::join_all`。不過，這段程式碼暫時還編譯不過。
 
-<figure class="listing">
-
-<span class="file-name">檔名：src/main.rs</span>
+<Listing number="17-23" caption="等待一個集合中的多個 future" file-name="src/main.rs">
 
 ```rust,ignore,does_not_compile
 {{#rustdoc_include ../listings/ch17-async-await/listing-17-23/src/main.rs:here}}
 ```
 
-<figcaption>示例 17-23：等待一個集合中的多個 future</figcaption>
-
-</figure>
+</Listing>
 
 我們把每個 future 都放進了一個 `Box` 中，好把它們變成 *trait object*，就像我們在第十二章“從 `run` 返回錯誤”那一節做的那樣。（我們會在第十八章詳細討論 trait object。）使用 trait object 後，我們就能把這些型別各不相同的匿名 future 當成同一種類型來對待，因為它們全都實現了 `Future` trait。
 
@@ -115,7 +118,7 @@ note: required by a bound in `futures_util::future::join_all::JoinAll`
 
 這段錯誤資訊裡的 note 告訴我們，應該使用 `pin!` 宏來 *pin* 這些值，也就是把它們放進 `Pin` 型別中，以保證這些值不會在記憶體中移動。報錯之所以說需要 pin，是因為 `dyn Future<Output = ()>` 需要實現 `Unpin` trait，而它當前並沒有實現。
 
-`trpl::join_all` 返回的是一個名為 `JoinAll` 的結構體。這個結構體在型別引數 `F` 上是泛型的，而 `F` 又被約束必須實現 `Future` trait。直接透過 `await` 去等待一個 future 時，Rust 會隱式地把它 pin 住。這也正是為什麼我們平常不需要在每個想等待 future 的地方都顯式寫 `pin!`。
+`trpl::join_all` 返回一個名為 `JoinAll` 的結構體。它有一個泛型引數 `F`，要求 `F` 實現 `Future` trait。直接用 `await` 等待一個 future 時，Rust 會隱式地將它**固定**（*pin*）在原地。這就是為什麼我們平時不用在每個 `await` 之前都顯式呼叫 `pin!`。
 
 但這裡，我們並不是直接在等待某個 future。相反，我們是透過把一組 future 傳給 `join_all`，構造出了一個新的 future：`JoinAll`。而 `join_all` 的簽名要求集合中的元素型別都必須實現 `Future` trait。另一方面，`Box<T>` 只有在它包裹的 `T` 本身是 future 且實現了 `Unpin` trait 時，才會實現 `Future`。
 
@@ -152,7 +155,7 @@ pub trait Future {
 
 <figure>
 
-<img alt="A single-column, three-row table representing a future, fut1, which has data values 0 and 1 in the first two rows and an arrow pointing from the third row back to the second row, representing an internal reference within the future." src="img/trpl17-04.svg" class="center" />
+<img alt="future fut1 的三個欄位依次存放 0、1 和一個指向第二個欄位的引用。這個引用指向 fut1 自身內部的資料。" src="img/trpl17-04.svg" class="center" />
 
 <figcaption>圖 17-4：一個自引用的資料型別</figcaption>
 
@@ -162,7 +165,7 @@ pub trait Future {
 
 <figure>
 
-<img alt="Two tables, depicting two futures, fut1 and fut2, each of which has one column and three rows, representing the result of having moved a future out of fut1 into fut2. The first, fut1, is grayed out, with a question mark in each index, representing unknown memory. The second, fut2, has 0 and 1 in the first and second rows and an arrow pointing from its third row back to the second row of fut1, representing a pointer that is referencing the old location in memory of the future before it was moved." src="img/trpl17-05.svg" class="center" />
+<img alt="把 fut1 移到 fut2 後，fut1 原來的記憶體已變灰，內容未知。fut2 的第三個欄位卻仍指向 fut1 原來第二個欄位所在的位置。" src="img/trpl17-05.svg" class="center" />
 
 <figcaption>圖 17-5：移動自引用資料型別後產生的不安全結果</figcaption>
 
@@ -170,41 +173,41 @@ pub trait Future {
 
 理論上，Rust 編譯器也可以嘗試在物件被移動時更新所有引用，但這樣很可能帶來大量效能開銷，尤其在需要更新的是一整張引用網路的時候。如果我們反過來，確保這個資料結構*根本不在記憶體中移動*，那就完全不需要更新任何引用。這正是 Rust 借用檢查器要做的事：在安全程式碼裡，它會阻止你移動任何仍然存在活動引用的值。
 
-`Pin` 正是在這個基礎上，進一步提供了我們需要的精確保證。當我們把一個指向某值的指標包進 `Pin` 裡，也就是對這個值進行 *pin* 之後，它就不能再被移動了。因此，如果你有的是 `Pin<Box<SomeType>>`，那麼真正被 pin 住的是 `SomeType` 這個值，而*不是* `Box` 指標本身。圖 17-6 展示了這個過程。
+`Pin` 恰好能提供這裡需要的保證。用 `Pin` 包裝指向這個自引用值的指標，就能將值固定在原地。以 `Pin<Box<SomeType>>` 為例，固定的是 `Box` 指向的那個 `SomeType` 值。`Box` 指標本身仍然可以移動，如圖 17-6 所示。
 
 <figure>
 
-<img alt="Three boxes laid out side by side. The first is labeled “Pin”, the second “b1”, and the third “pinned”. Within “pinned” is a table labeled “fut”, with a single column; it represents a future with cells for each part of the data structure. Its first cell has the value “0”, its second cell has an arrow coming out of it and pointing to the fourth and final cell, which has the value “1” in it, and the third cell has dashed lines and an ellipsis to indicate there may be other parts to the data structure. All together, the “fut” table represents a future which is self-referential. An arrow leaves the box labeled “Pin”, goes through the box labeled “b1” and terminates inside the “pinned” box at the “fut” table." src="img/trpl17-06.svg" class="center" />
+<img alt="Pin 透過 Box 指標 b1 指向固定在原地的 future fut。fut 的第二個欄位指向它自己的最後一個欄位，那裡存放著 1。" src="img/trpl17-06.svg" class="center" />
 
-<figcaption>圖 17-6：把一個指向自引用 future 型別的 `Box` pin 住</figcaption>
+<figcaption>圖 17-6：用 `Pin` 包裝 `Box`，固定它指向的自引用 future</figcaption>
 
 </figure>
 
-實際上，`Box` 指標本身仍然可以自由移動。請記住：我們真正關心的是最終被引用的資料必須固定不動。如果指標移動了，*但它指向的資料*仍然留在原地，就像圖 17-7 那樣，那麼就不會產生問題。（你可以把這當作一個獨立練習：去查閱相關型別以及 `std::pin` 模組的文件，試著想清楚如果是 `Pin` 包著 `Box`，到底如何做到這一點。）關鍵在於：那個自引用的型別本身不能移動，因為它仍然是被 pin 住的。
+為什麼移動 `Box` 沒有問題呢？看看圖 17-7。指標移動了，*它指向的資料*卻還在原地，所以這個 future 內部的引用依然有效。（不妨把這當作一道練習題。查閱相關型別和 `std::pin` 模組的文件，想想看，既然 `Pin` 包裝了 `Box`，我們是怎麼移動這個指標的？）關鍵在於，那個自引用的值始終固定在原地。
 
 <figure>
 
-<img alt="Four boxes laid out in three rough columns, identical to the previous diagram with a change to the second column. Now there are two boxes in the second column, labeled “b1” and “b2”, “b1” is grayed out, and the arrow from “Pin” goes through “b2” instead of “b1”, indicating that the pointer has moved from “b1” to “b2”, but the data in “pinned” has not moved." src="img/trpl17-07.svg" class="center" />
+<img alt="指標從 b1 移到 b2，原來的 b1 已失效。Pin 現在透過 b2 指向同一位置的 fut，fut 內部的引用仍然有效。" src="img/trpl17-07.svg" class="center" />
 
-<figcaption>圖 17-7：移動一個指向自引用 future 型別的 `Box`</figcaption>
+<figcaption>圖 17-7：移動 `Box` 時，它指向的自引用 future 仍留在原地</figcaption>
 
 </figure>
 
-不過，大多數型別即使碰巧放在 `Pin` 指標後面，也完全可以安全移動。只有當某個值內部真的包含引用時，我們才需要關心 pin。比如數字和布林值這類基本型別顯然沒有內部引用，所以當然是安全的。你平時在 Rust 裡處理的大多數型別也都是這樣。比如一個 `Vec` 就可以自由移動而不用擔心。考慮到目前為止我們看到的內容，如果你有一個 `Pin<Vec<String>>`，那理論上你必須透過 `Pin` 提供的那套安全但受限的 API 來操作它，哪怕 `Vec<String>` 在沒有其他引用存在時始終都是可以安全移動的。因此，我們需要一種機制來告訴編譯器：像這種情況，移動它完全沒問題。這正是 `Unpin` 的用途。
+不過，大多數型別的值即使用 `Pin` 固定了，也可以安全地移動。比如數字和布林值這樣的基本型別，內部顯然沒有指向自身的引用。日常使用的許多型別也是如此。想想 `Vec<String>`，只要沒有借用它，移動它就沒問題。如果我們只有前面介紹的那些機制，那麼即便指標指向這樣的值，我們也只能透過 `Pin` 提供的那套安全卻受限的 API 來操作它。我們需要一種辦法告訴編譯器，移動這類值是安全的。這正是 `Unpin` 的用途。
 
-`Unpin` 是一個標記 trait（marker trait），就像我們在第十六章見過的 `Send` 和 `Sync` 一樣，它本身沒有任何功能。marker trait 的存在，只是為了告訴編譯器：實現了該 trait 的型別，在某種特定上下文裡可以被安全使用。`Unpin` 告訴編譯器，某個型別*不需要*維護“這個值是否可以安全移動”方面的額外保證。
+`Unpin` 和我們在第十六章見過的 `Send`、`Sync` 一樣，都是**標記 trait**（*marker trait*）。標記 trait 本身不提供任何功能，它告訴編譯器，實現了該 trait 的型別可以在某種特定的情形下安全地使用。`Unpin` 表明，即使透過固定指標訪問這個型別的值，也可以安全地移動它。
 
-就像 `Send` 和 `Sync` 一樣，只要編譯器能證明某個型別這樣做是安全的，它就會自動為其實現 `Unpin`。同樣也存在一個特殊情況：某個型別*不會*實現 `Unpin`。這種寫法是 <code>impl !Unpin for <em>SomeType</em></code>，其中 <code><em>SomeType</em></code> 表示的是：為了在被 `Pin` 指標引用時保持安全，該型別必須保證自身不會被移動。
+和 `Send`、`Sync` 一樣，只要編譯器能證明這樣做是安全的，就會自動為相應的型別實現 `Unpin`。同樣，也有些型別*不實現* `Unpin`。我們可以用 <code>impl !Unpin for <em>SomeType</em></code> 來表示這一點。這裡的 <code><em>SomeType</em></code> 是一個型別名。一旦透過 `Pin` 固定了這種型別的值，就必須保證這個值在原地保持有效，直到它被丟棄。
 
-換句話說，關於 `Pin` 和 `Unpin` 的關係，有兩件事要記住。第一，`Unpin` 才是“正常情況”，`!Unpin` 才是特殊情況。第二，一個型別到底實現的是 `Unpin` 還是 `!Unpin`，*只有在*你使用像 <code>Pin<&mut <em>SomeType</em>></code> 這樣指向該型別的 pin 過的指標時，才真正有意義。
+理解 `Pin` 和 `Unpin` 的關係時，記住兩點就好。第一，`Unpin` 是常見情況，`!Unpin` 是特例。第二，只有當你透過 <code>Pin&lt;&amp;mut <em>SomeType</em>&gt;</code> 這樣的固定指標訪問一個值時，它的型別是否實現了 `Unpin` 才會影響你能做哪些操作。
 
-為了更具體一點，想想 `String`。它內部儲存的是長度以及組成它的 Unicode 字元。我們完全可以把一個 `String` 包進 `Pin`，如圖 17-8 所示。不過，`String` 會自動實現 `Unpin`，Rust 中絕大多數其他型別也一樣。
+舉個具體的例子，想想 `String`。它記錄了字串的長度，並擁有存放 UTF-8 資料的緩衝區。我們可以用 `Pin` 包裝一個指向 `String` 的指標，如圖 17-8 所示。和 Rust 中的絕大多數型別一樣，`String` 自動實現了 `Unpin`。
 
 <figure>
 
-<img alt="A box labeled “Pin” on the left with an arrow going from it to a box labeled “String” on the right. The “String” box contains the data 5usize, representing the length of the string, and the letters “h”, “e”, “l”, “l”, and “o” representing the characters of the string “hello” stored in this String instance. A dotted rectangle surrounds the “String” box and its label, but not the “Pin” box." src="img/trpl17-08.svg" class="center" />
+<img alt="Pin 指向一個長度為 5、內容為 hello 的 String。String 周圍的虛線表示它實現了 Unpin，因此仍可以移動。" src="img/trpl17-08.svg" class="center" />
 
-<figcaption>圖 17-8：把一個 `String` pin 起來；虛線表示 `String` 實現了 `Unpin` trait，因此它實際上並沒有被固定住</figcaption>
+<figcaption>圖 17-8：用 `Pin` 包裝指向 `String` 的指標。虛線表示 `String` 實現了 `Unpin`，仍可以移動</figcaption>
 
 </figure>
 
@@ -212,27 +215,31 @@ pub trait Future {
 
 <figure>
 
-<img alt="The same “hello” string data from the previous example, now labeled “s1” and grayed out. The “Pin” box from the previous example now points to a different String instance, one that is labeled “s2”, is valid, has a length of 7usize, and contains the characters of the string “goodbye”. s2 is surrounded by a dotted rectangle because it, too, implements the Unpin trait." src="img/trpl17-09.svg" class="center" />
+<img alt="原來的字串 s1（hello）已變灰，Pin 現在指向長度為 7 的 s2（goodbye）。s2 周圍的虛線表示它也實現了 Unpin。" src="img/trpl17-09.svg" class="center" />
 
 <figcaption>圖 17-9：在記憶體中用一個完全不同的 `String` 替換原來的 `String`</figcaption>
 
 </figure>
 
-到這裡，我們已經知道得足夠多，可以理解前面示例 17-23 中那個 `join_all` 呼叫為什麼會報錯了。我們最初試圖把 async 程式碼塊生成的 future 移動進 `Vec<Box<dyn Future<Output = ()>>>` 中，但正如我們剛剛看到的，那些 future 可能帶有內部引用，因此它們不會自動實現 `Unpin`。一旦把它們 pin 住，我們就可以放心地把得到的 `Pin` 型別放進 `Vec`，因為此時這些 future 底層的資料就*不會*再被移動。示例 17-24 展示了修復這段程式碼的方法：在定義每個 future 的地方呼叫 `pin!` 宏，並相應調整 trait object 的型別。
+現在我們可以解釋示例 17-23 中呼叫 `join_all` 為什麼會報錯了。起初，我們試圖把 async 程式碼塊生成的 future 裝箱，放進 `Vec<Box<dyn Future<Output = ()>>>`。這些 future 可能包含指向自身的引用，因而不會自動實現 `Unpin`。一旦把它們固定在原地，就可以放心地把得到的指標移入 `Vec`，因為移動指標*不會*移動它們所指向的 future。示例 17-24 展示了具體的改法。我們在定義每個 future 的地方呼叫 `pin!` 宏，並相應地調整存放 trait 物件的指標型別。
 
-<figure class="listing">
-
-<span class="file-name">檔名：src/main.rs</span>
+<Listing number="17-24" caption="固定各個 future，這樣就能將指向它們的指標移入 vector">
 
 ```rust
 {{#rustdoc_include ../listings/ch17-async-await/listing-17-24/src/main.rs:here}}
 ```
 
-<figcaption>示例 17-24：將 future pin 住，以便把它們移動進向量中</figcaption>
+</Listing>
 
-</figure>
+現在這段程式碼可以編譯運行了。我們還可以在執行時向 vector 中新增 future，或從中移除 future，再用 `join_all` 等待它們全部完成。
 
-這段程式碼現在已經可以編譯和運行了，而且我們還能在執行時動態地從向量裡增加或刪除 future，再把它們全部 join 在一起。
+在日常編寫 Rust 程式碼時，你很少需要直接和 `Pin`、`Unpin` 打交道。它們主要用在編寫底層庫或實現執行時的時候。不過，以後再在錯誤資訊裡看到它們，你就更清楚該怎麼修改程式碼了！
+
+> 注意：有一類複雜的型別會引用自身，要安全地實現這類型別並不容易。結合使用 `Pin` 和 `Unpin`，我們就能在 Rust 中安全地實現它們。如今，需要用到 `Pin` 的型別最常見於非同步 Rust 程式碼，偶爾你也會在其他地方遇到它們。
+>
+> `std::pin` 的 API 文件詳細介紹了 `Pin` 和 `Unpin` 的工作原理，以及使用它們時必須遵守的規則。如果你想進一步瞭解這些內容，可以從這裡入手。
+>
+> 如果你還想深入瞭解底層的實現細節，請參閱 [*Asynchronous Programming in Rust*][async-book] 的[第二章][under-the-hood]和[第四章][pinning]。
 
 ### `Stream` trait
 

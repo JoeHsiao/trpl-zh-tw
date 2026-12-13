@@ -17,11 +17,13 @@
 
 讓我們在一個簡單的程式中呼叫 `panic!`：
 
-<span class="filename">檔名：src/main.rs</span>
+<Listing file-name="src/main.rs">
 
 ```rust,should_panic,panics
 {{#rustdoc_include ../listings/ch09-error-handling/no-listing-01-panic/src/main.rs}}
 ```
+
+</Listing>
 
 執行程式將會出現類似這樣的輸出：
 
@@ -34,18 +36,17 @@
 在這個例子中，被指明的那一行是我們程式碼的一部分，如果跳轉到該行，就會發現 `panic!` 宏的呼叫。在其它情況下，`panic!` 可能會出現在我們的程式碼所呼叫的程式碼中。錯誤資訊報告的檔名和行號可能指向別人程式碼中的 `panic!` 宏呼叫，而不是我們程式碼中最終導致 `panic!` 的那一行。
 
 <a id="using-a-panic-backtrace"></a>
+<a id="使用-panic-的-backtrace"></a>
 
-### 使用 `panic!` 的 backtrace
+沿著觸發 `panic!` 時的**棧回溯**（*backtrace*），我們可以找出自己的程式碼中究竟哪裡出了問題。來看一個例子。這次我們沒有直接呼叫 `panic!` 宏，程式裡的一個錯誤卻觸發了庫中的 `panic!`。如示例 9-1 所示，我們嘗試用一個超出範圍的索引訪問 vector 中的元素：
 
-我們可以利用觸發 `panic!` 的函式 backtrace，找出程式碼裡到底是哪一部分出了問題。為了理解如何使用 `panic!` 的 backtrace，讓我們再看一個例子：這次 `panic!` 呼叫不是來自我們直接呼叫宏，而是因為我們程式碼裡的 bug 觸發了庫中的 `panic!`。示例 9-1 展示了一段嘗試訪問 vector 有效索引範圍之外元素的程式碼：
-
-<span class="filename">檔名：src/main.rs</span>
+<Listing number="9-1" file-name="src/main.rs" caption="嘗試用越界索引訪問 vector 中的元素，導致程式呼叫 `panic!`">
 
 ```rust,should_panic,panics
 {{#rustdoc_include ../listings/ch09-error-handling/listing-09-01/src/main.rs}}
 ```
 
-<span class="caption">示例 9-1：嘗試訪問超越 vector 結尾的元素，這會造成 `panic!`</span>
+</Listing>
 
 這裡嘗試訪問 vector 的第 100 個元素（這裡的索引是 99 因為索引從 0 開始），不過它只有三個元素。這種情況下 Rust 會 panic。`[]` 應當返回一個元素，不過如果傳遞了一個無效索引，就沒有可供 Rust 返回的正確元素。
 
@@ -61,6 +62,8 @@ C 語言中，嘗試讀取資料結構末尾之後的內容屬於未定義行為
 
 
 `note:` 這一行告訴我們，可以設定 `RUST_BACKTRACE` 環境變數來得到 backtrace。*backtrace* 是一份到達當前執行點之前所有被呼叫函式的列表。Rust 中的 backtrace 和其他語言裡的工作方式一樣：閱讀 backtrace 的關鍵，是從最上面開始往下讀，直到看到你自己寫的檔案。那一處就是問題開始的地方。它上面的那些行，是你的程式碼呼叫過的程式碼；下面的那些行，則是呼叫了你程式碼的程式碼。這些前前後後的行，可能包括 Rust 核心程式碼、標準庫程式碼，或你正在使用的 crate。現在把 `RUST_BACKTRACE` 環境變數設成除 `0` 之外的任意值，來看看 backtrace。示例 9-2 展示了類似下面這樣的輸出：
+
+<Listing number="9-2" caption="設定環境變數 `RUST_BACKTRACE` 後，呼叫 `panic!` 時顯示的棧回溯">
 
 ```console
 $ RUST_BACKTRACE=1 cargo run
@@ -86,7 +89,7 @@ stack backtrace:
 note: Some details are omitted, run with `RUST_BACKTRACE=full` for a verbose backtrace.
 ```
 
-<span class="caption">示例 9-2：當設定 `RUST_BACKTRACE` 環境變數時 `panic!` 呼叫所生成的 backtrace 資訊</span>
+</Listing>
 
 這裡的輸出很多！你實際看到的內容可能會因為作業系統和 Rust 版本不同而有所區別。要獲得帶有這些資訊的 backtrace，必須啟用除錯符號（debug symbols）。當像這裡這樣，不帶 `--release` 引數執行 `cargo build` 或 `cargo run` 時，除錯符號預設就是啟用的。
 

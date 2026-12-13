@@ -17,13 +17,13 @@ enum Result<T, E> {
 
 讓我們呼叫一個返回 `Result` 的函式，因為它可能會失敗：如示例 9-3 所示嘗試開啟一個檔案：
 
-<span class="filename">檔名：src/main.rs</span>
+<Listing number="9-3" file-name="src/main.rs" caption="開啟檔案">
 
 ```rust
 {{#rustdoc_include ../listings/ch09-error-handling/listing-09-03/src/main.rs}}
 ```
 
-<span class="caption">示例 9-3：開啟檔案</span>
+</Listing>
 
 `File::open` 的返回值是 `Result<T, E>`。泛型引數 `T` 會被 `File::open` 的實現放入成功返回值的型別 `std::fs::File`，這是一個檔案控制代碼。錯誤返回值使用的 `E` 的型別是 `std::io::Error`。這些返回型別意味著 `File::open` 呼叫可能成功並返回一個可以讀寫的檔案控制代碼。這個函式呼叫也可能會失敗：例如，也許檔案不存在，或者可能沒有許可權訪問這個檔案。`File::open` 函式需要一個方法在告訴我們成功與否的同時返回檔案控制代碼或者錯誤資訊。這些資訊正好是 `Result` 列舉所代表的。
 
@@ -31,13 +31,13 @@ enum Result<T, E> {
 
 我們需要在示例 9-3 的程式碼中增加根據 `File::open` 返回值進行不同處理的邏輯。示例 9-4 展示了一個使用基本工具處理 `Result` 的例子，第六章學習過的 `match` 表示式。
 
-<span class="filename">檔名：src/main.rs</span>
+<Listing number="9-4" file-name="src/main.rs" caption="使用 `match` 表示式處理可能會返回的 `Result` 變體">
 
 ```rust,should_panic
 {{#rustdoc_include ../listings/ch09-error-handling/listing-09-04/src/main.rs}}
 ```
 
-<span class="caption">示例 9-4：使用 `match` 表示式處理可能會返回的 `Result` 變體</span>
+</Listing>
 
 注意與 `Option` 列舉一樣，`Result` 列舉和其變體也被匯入到了 prelude 中，所以就不需要在 `match` 分支中的 `Ok` 和 `Err` 之前指定 `Result::`。
 
@@ -55,13 +55,16 @@ enum Result<T, E> {
 
 示例 9-4 中的程式碼不管 `File::open` 是因為什麼原因失敗都會 `panic!`。我們真正希望的是對不同的錯誤原因採取不同的行為：如果 `File::open `因為檔案不存在而失敗，我們希望建立這個檔案並返回新檔案的控制代碼。如果 `File::open` 因為任何其他原因失敗 -- 例如沒有開啟檔案的許可權 -- 我們仍然希望像示例 9-4 那樣 `panic!`。為此，我們在示例 9-5 中添加了一個內部 `match` 表示式，如下所示：
 
-<span class="filename">檔名：src/main.rs</span>
+<Listing number="9-5" file-name="src/main.rs" caption="使用不同的方式處理不同型別的錯誤">
+
+<!-- ignore this test because otherwise it creates hello.txt which causes other
+tests to fail lol -->
 
 ```rust,ignore
 {{#rustdoc_include ../listings/ch09-error-handling/listing-09-05/src/main.rs}}
 ```
 
-<span class="caption">示例 9-5：使用不同的方式處理不同型別的錯誤</span>
+</Listing>
 
 `File::open` 返回的 `Err` 變體中的值型別 `io::Error`，它是一個標準庫中提供的結構體。這個結構體有一個返回 `io::ErrorKind` 值的 `kind` 方法可供呼叫。`io::ErrorKind` 是一個標準庫提供的列舉，它的變體對應 `io` 操作可能導致的不同錯誤型別。我們感興趣的變體是 `ErrorKind::NotFound`，它代表嘗試開啟的檔案並不存在。這樣，`match` 就匹配完 `greeting_file_result` 了，不過對於 `error.kind()` 還有一個內層 `match`。
 
@@ -96,13 +99,15 @@ enum Result<T, E> {
 
 #### 失敗時 panic 的快捷方式
 
-`match` 能夠勝任它的工作，不過它可能有點冗長並且不總是能很好的表明其意圖。`Result<T, E>` 型別定義了很多輔助方法來處理各種更為特定的任務。`unwrap` 方法是一個快捷方式，其內部實現與我們在 Listing 9-4 中編寫的 `match` 表示式相同。如果 `Result` 值是變體 `Ok`，`unwrap` 會返回 `Ok` 中的值。如果 `Result` 是變體 `Err`，`unwrap` 會為我們呼叫 `panic!`。這裡是一個實踐 `unwrap` 的例子：
+`match` 能完成這項工作，不過寫起來有些冗長，有時也很難一眼看出程式碼的意圖。`Result<T, E>` 針對一些常見的需求提供了輔助方法。其中的 `unwrap` 方法就是一種簡便寫法，效果和示例 9-4 中的 `match` 表示式一樣。如果 `Result` 是 `Ok`，`unwrap` 就返回 `Ok` 中的值。如果是 `Err`，`unwrap` 就會呼叫 `panic!`。下面來看看如何使用 `unwrap`：
 
-<span class="filename">檔名：src/main.rs</span>
+<Listing file-name="src/main.rs">
 
 ```rust,should_panic
 {{#rustdoc_include ../listings/ch09-error-handling/no-listing-04-unwrap/src/main.rs}}
 ```
+
+</Listing>
 
 如果呼叫這段程式碼時不存在 *hello.txt* 檔案，我們將會看到一個 `unwrap` 呼叫 `panic!` 時提供的錯誤資訊：
 
@@ -113,11 +118,13 @@ called `Result::unwrap()` on an `Err` value: Os { code: 2, kind: NotFound, messa
 
 同樣，`expect` 方法也允許我們自定義 `panic!` 的錯誤資訊。使用 `expect` 而不是 `unwrap` 並提供一個好的錯誤資訊可以表明你的意圖並更易於追蹤 panic 的根源。`expect` 的語法看起來像這樣：
 
-<span class="filename">檔名：src/main.rs</span>
+<Listing file-name="src/main.rs">
 
 ```rust,should_panic
 {{#rustdoc_include ../listings/ch09-error-handling/no-listing-05-expect/src/main.rs}}
 ```
+
+</Listing>
 
 `expect` 與 `unwrap` 的使用方式一樣：返回檔案控制代碼或呼叫 `panic!` 宏。`expect` 在呼叫 `panic!` 時使用的錯誤資訊將是我們傳遞給 `expect` 的引數，而不像 `unwrap` 那樣使用預設的 `panic!` 資訊。它看起來像這樣：
 
@@ -134,13 +141,17 @@ hello.txt should be included in this project: Os { code: 2, kind: NotFound, mess
 
 例如，示例 9-6 展示了一個從檔案中讀取使用者名稱的函式。如果檔案不存在或不能讀取，這個函式會將這些錯誤返回給呼叫它的程式碼：
 
-<span class="filename">檔名：src/main.rs</span>
+<Listing number="9-6" file-name="src/main.rs" caption="一個函式使用 `match` 將錯誤返回給程式碼呼叫者">
+
+<!-- Deliberately not using rustdoc_include here; the `main` function in the
+file panics. We do want to include it for reader experimentation purposes, but
+don't want to include it for rustdoc testing purposes. -->
 
 ```rust
 {{#include ../listings/ch09-error-handling/listing-09-06/src/main.rs:here}}
 ```
 
-<span class="caption">示例 9-6：一個函式使用 `match` 將錯誤返回給程式碼呼叫者</span>
+</Listing>
 
 這個函式可以編寫成更加簡短的形式，不過我們以大量手動處理開始以便探索錯誤處理；在最後我們會展示更簡潔的形式。讓我們看看函式的返回值：`Result<String, io::Error>`。這意味著函式返回一個 `Result<T, E>` 型別的值，其中泛型引數 `T` 的具體型別是 `String`，而 `E` 的具體型別是 `io::Error`。
 
@@ -160,13 +171,17 @@ hello.txt should be included in this project: Os { code: 2, kind: NotFound, mess
 
 示例 9-7 展示了一個 `read_username_from_file` 的實現，它實現了與示例 9-6 中的程式碼相同的功能，不過這個實現使用了 `?` 運算子：
 
-<span class="filename">檔名：src/main.rs</span>
+<Listing number="9-7" file-name="src/main.rs" caption="一個使用 `?` 運算子向呼叫者返回錯誤的函式">
+
+<!-- Deliberately not using rustdoc_include here; the `main` function in the
+file panics. We do want to include it for reader experimentation purposes, but
+don't want to include it for rustdoc testing purposes. -->
 
 ```rust
 {{#include ../listings/ch09-error-handling/listing-09-07/src/main.rs:here}}
 ```
 
-<span class="caption">示例 9-7：一個使用 `?` 運算子向呼叫者返回錯誤的函式</span>
+</Listing>
 
 放在 `Result` 值後面的 `?`，其定義的工作方式與我們在示例 9-6 中編寫的處理 `Result` 值的 `match` 表示式幾乎完全相同。如果 `Result` 的值是 `Ok`，這個表示式就會返回 `Ok` 中的值，程式繼續執行。如果值是 `Err`，`Err` 就會像使用了 `return` 關鍵字一樣，作為整個函式的返回值提前返回，這樣錯誤值就被傳播給了呼叫者。
 
@@ -178,43 +193,51 @@ hello.txt should be included in this project: Os { code: 2, kind: NotFound, mess
 
 `?` 運算子消除了大量樣板程式碼並使得函式的實現更簡單。我們甚至可以在 `?` 之後直接使用鏈式方法呼叫來進一步簡化程式碼，如示例 9-8 所示：
 
-<span class="filename">檔名：src/main.rs</span>
+<Listing number="9-8" file-name="src/main.rs" caption="問號運算子之後的鏈式方法呼叫">
+
+<!-- Deliberately not using rustdoc_include here; the `main` function in the
+file panics. We do want to include it for reader experimentation purposes, but
+don't want to include it for rustdoc testing purposes. -->
 
 ```rust
 {{#include ../listings/ch09-error-handling/listing-09-08/src/main.rs:here}}
 ```
 
-<span class="caption">示例 9-8：問號運算子之後的鏈式方法呼叫</span>
+</Listing>
 
 在 `username` 中建立新的 `String` 被放到了函式開頭；這一部分沒有變化。我們對 `File::open("hello.txt")?` 的結果直接鏈式呼叫了 `read_to_string`，而不再建立變數 `username_file`。仍然需要 `read_to_string` 呼叫結尾的 `?`，而且當 `File::open` 和 `read_to_string` 都成功沒有失敗時返回包含使用者名稱 `username` 的 `Ok` 值，而不是返回錯誤。其功能再一次與示例 9-6 和示例 9-7 保持一致，不過這是一個與眾不同且更符合工程學（ergonomic）的寫法。
 
 示例 9-9 展示了一個使用 `fs::read_to_string` 的更為簡短的寫法：
 
-<span class="filename">檔名：src/main.rs</span>
+<Listing number="9-9" file-name="src/main.rs" caption="使用 `fs::read_to_string` 而不是開啟後讀取檔案">
+
+<!-- Deliberately not using rustdoc_include here; the `main` function in the
+file panics. We do want to include it for reader experimentation purposes, but
+don't want to include it for rustdoc testing purposes. -->
 
 ```rust
 {{#include ../listings/ch09-error-handling/listing-09-09/src/main.rs:here}}
 ```
 
-<span class="caption">示例 9-9: 使用 `fs::read_to_string` 而不是開啟後讀取檔案</span>
+</Listing>
 
 將檔案讀取到一個字串是相當常見的操作，所以標準庫提供了名為 `fs::read_to_string` 的函式，它會開啟檔案、新建一個 `String`、讀取檔案的內容，並將內容放入 `String`，接著返回它。當然，這樣做就沒有展示所有這些錯誤處理的機會了，所以我們最初就選擇了艱苦的道路。
 
 <a id="where-the--operator-can-be-used"></a>
 
-### 哪裡可以使用 `?` 運算子
+#### 哪裡可以使用 `?` 運算子
 
 `?` 運算子只能被用於返回值與 `?` 作用的值相相容的函式。因為 `?` 運算子被定義為從函式中提早返回一個值，這與示例 9-6 中的 `match` 表示式有著完全相同的工作方式。示例 9-6 中 `match` 作用於一個 `Result` 值，提早返回的分支返回了一個 `Err(e)` 值。函式的返回值必須是 `Result` 才能與這個 `return` 相相容。
 
 在示例 9-10 中，讓我們看看在返回值不相容的 `main` 函式中使用 `?` 運算子會得到什麼錯誤：
 
-<span class="filename">檔名：src/main.rs</span>
+<Listing number="9-10" file-name="src/main.rs" caption="嘗試在返回 `()` 的 `main` 函式中使用 `?`，這段程式碼無法透過編譯">
 
 ```rust,ignore,does_not_compile
 {{#rustdoc_include ../listings/ch09-error-handling/listing-09-10/src/main.rs}}
 ```
 
-<span class="caption">示例 9-10: 嘗試在返回 `()` 的 `main` 函式中使用 `?` 的程式碼不能編譯</span>
+</Listing>
 
 這段程式碼開啟一個檔案，這可能會失敗。`?` 運算子作用於 `File::open` 返回的 `Result` 值，不過 `main` 函式的返回型別是 `()` 而不是 `Result`。當編譯這些程式碼，會得到如下錯誤資訊：
 
@@ -228,11 +251,13 @@ hello.txt should be included in this project: Os { code: 2, kind: NotFound, mess
 
 錯誤資訊也提到 `?` 也可用於 `Option<T>` 值。如同對 `Result` 使用 `?` 一樣，只能在返回 `Option` 的函式中對 `Option` 使用 `?`。在 `Option<T>` 上呼叫 `?` 運算子的行為與 `Result<T, E>` 類似：如果值是 `None`，此時 `None` 會從函式中提前返回。如果值是 `Some`，`Some` 中的值作為表示式的返回值同時函式繼續。示例 9-11 中有一個從給定文字中返回第一行最後一個字元的函式的例子：
 
+<Listing number="9-11" caption="在 `Option<T>` 值上使用 `?` 運算子">
+
 ```rust
 {{#rustdoc_include ../listings/ch09-error-handling/listing-09-11/src/main.rs:here}}
 ```
 
-<span class="caption">示例 9-11: 在 `Option<T>` 值上使用 `?` 運算子</span>
+</Listing>
 
 這個函式返回 `Option<char>` 因為它可能會在這個位置找到一個字元，也可能沒有字元。這段程式碼獲取 `text` 字串 slice 作為引數並呼叫其 `lines` 方法，這會返回一個字串中每一行的迭代器。因為函式希望檢查第一行，所以呼叫了迭代器 `next` 來獲取迭代器中第一個值。如果 `text` 是空字串，`next` 呼叫會返回 `None`，此時我們可以使用 `?` 來停止並從 `last_char_of_first_line` 返回 `None`。如果 `text` 不是空字串，`next` 會返回一個包含 `text` 中第一行的字串 slice 的 `Some` 值。
 
@@ -244,11 +269,13 @@ hello.txt should be included in this project: Os { code: 2, kind: NotFound, mess
 
 幸運的是 `main` 函式也可以返回 `Result<(), E>`，示例 9-12 中的程式碼來自示例 9-10 不過修改了 `main` 的返回值為 `Result<(), Box<dyn Error>>` 並在結尾增加了一個 `Ok(())` 作為返回值。這段程式碼就可以編譯了。
 
+<Listing number="9-12" file-name="src/main.rs" caption="讓 `main` 返回 `Result<(), E>`，這樣就能對 `Result` 值使用 `?` 運算子">
+
 ```rust,ignore
 {{#rustdoc_include ../listings/ch09-error-handling/listing-09-12/src/main.rs}}
 ```
 
-<span class="caption">示例 9-12: 修改 `main` 返回 `Result<(), E>` 允許對 `Result` 值使用 `?` 運算子</span>
+</Listing>
 
 `Box<dyn Error>` 型別是一個**trait 物件**（*trait object*），第十八章的[“使用 trait object 來抽象出共享行為”][trait-objects]部分會介紹它。現在可以把 `Box<dyn Error>` 理解為“任何型別的錯誤”。在返回錯誤型別 `Box<dyn Error>` 的 `main` 函式中，對 `Result` 使用 `?` 是被允許的，因為它允許任何 `Err` 值提前返回。即便 `main` 函式體現在只會返回 `std::io::Error` 錯誤型別，透過指定 `Box<dyn Error>`，這個簽名仍然是正確的；即使以後在 `main` 函式體中加入返回其他錯誤型別的程式碼，這個函式簽名依然保持正確。
 

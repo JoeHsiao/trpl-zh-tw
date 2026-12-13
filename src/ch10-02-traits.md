@@ -4,9 +4,9 @@
 
 [ch10-02-traits.md](https://github.com/rust-lang/book/blob/3986f214fd82427b4401adf4d7dc0911c917e1e8/src/ch10-02-traits.md)
 
-*trait* 定義了某個特定型別擁有可能與其他型別共享的功能。可以透過 trait 以一種抽象的方式定義共同行為。可以使用 **trait 約束**（*trait bounds*）指定泛型是任何擁有特定行為的型別。
+*trait* 定義了一個型別可以與其他型別共享的功能。我們可以用 trait 來抽象不同型別的共同行為，再透過 **trait 約束**（*trait bounds*）指定泛型引數必須具備哪些行為。任何滿足這些約束的型別都可以用作該泛型引數。
 
-> 注意：*trait* 類似於其他語言中的常被稱為 **介面**（*interfaces*）的功能，雖然有一些不同。
+> 注意：trait 和其他語言中常說的**介面**（*interface*）很相似，不過也有一些區別。
 
 ### 定義 trait
 
@@ -16,13 +16,13 @@
 
 我們想要建立一個名為 `aggregator` 的多媒體聚合庫用來顯示可能儲存在 `NewsArticle` 或 `SocialPost` 例項中的資料摘要。為了實現功能，每個結構體都要能夠獲取摘要，這樣的話就可以呼叫例項的 `summarize` 方法來請求摘要。示例 10-12 中展示了一個表現這個概念的公有 `Summary` trait 的定義：
 
-<span class="filename">檔名：src/lib.rs</span>
+<Listing number="10-12" file-name="src/lib.rs" caption="`Summary` trait 定義，它包含由 `summarize` 方法提供的行為">
 
 ```rust,noplayground
 {{#rustdoc_include ../listings/ch10-generic-types-traits-and-lifetimes/listing-10-12/src/lib.rs}}
 ```
 
-<span class="caption">示例 10-12：`Summary` trait 定義，它包含由 `summarize` 方法提供的行為</span>
+</Listing>
 
 這裡使用 `trait` 關鍵字來宣告一個 trait，後面是 trait 的名字，在這個例子中是 `Summary`。我們也宣告 `trait` 為 `pub` 以便依賴這個 crate 的其它 crate 也可以使用這個 trait，正如我們見過的一些示例一樣。在大括號中宣告描述實現這個 trait 的型別所需要的行為的方法簽名，在這個例子中是 `fn summarize(&self) -> String`。
 
@@ -34,13 +34,13 @@ trait 體中可以有多個方法：一行一個方法簽名且都以分號結�
 
 現在我們定義了 `Summary` trait 的簽名，接著就可以在多媒體聚合庫中實現這個型別了。示例 10-13 中展示了 `NewsArticle` 結構體上 `Summary` trait 的一個實現，它使用標題、作者和建立的位置作為 `summarize` 的返回值。對於 `SocialPost` 結構體，我們選擇將 `summarize` 定義為使用者名稱後跟帖子全文作為返回值，並假設帖子內容已經被限制為 280 字元以內。
 
-<span class="filename">檔名：src/lib.rs</span>
+<Listing number="10-13" file-name="src/lib.rs" caption="在 `NewsArticle` 和 `SocialPost` 型別上實現 `Summary` trait">
 
 ```rust,noplayground
 {{#rustdoc_include ../listings/ch10-generic-types-traits-and-lifetimes/listing-10-13/src/lib.rs:here}}
 ```
 
-<span class="caption">示例 10-13：在 `NewsArticle` 和 `SocialPost` 型別上實現 `Summary` trait</span>
+</Listing>
 
 在型別上實現 trait 類似於實現常規方法。區別在於 `impl` 關鍵字之後，我們提供需要實現 trait 的名稱，接著是 `for` 和需要實現 trait 的型別的名稱。在 `impl` 塊中，使用 trait 定義中的方法簽名，不過不再後跟分號，而是需要在大括號中編寫函式體來為特定型別實現 trait 方法所擁有的行為。
 
@@ -64,13 +64,13 @@ trait 體中可以有多個方法：一行一個方法簽名且都以分號結�
 
 示例 10-14 中我們為 `Summary` trait 的 `summarize` 方法指定一個預設的字串值，而不是像示例 10-12 中那樣只是定義方法簽名：
 
-<span class="filename">檔名：src/lib.rs</span>
+<Listing number="10-14" file-name="src/lib.rs" caption="`Summary` trait 的定義，帶有一個 `summarize` 方法的預設實現">
 
 ```rust,noplayground
 {{#rustdoc_include ../listings/ch10-generic-types-traits-and-lifetimes/listing-10-14/src/lib.rs:here}}
 ```
 
-<span class="caption">示例 10-14：`Summary` trait 的定義，帶有一個 `summarize` 方法的預設實現</span>
+</Listing>
 
 如果想要對 `NewsArticle` 例項使用這個預設實現，可以透過 `impl Summary for NewsArticle {}` 指定一個空的 `impl` 塊。
 
@@ -204,11 +204,13 @@ fn some_function<T: Display + Clone, U: Clone + Debug>(t: &T, u: &U) -> i32 {
 
 透過使用帶有 trait 約束的泛型引數的 `impl` 塊，可以有條件地只為那些實現了特定 trait 的型別實現方法。例如，示例 10-15 中的型別 `Pair<T>` 總是實現了 `new` 方法並返回一個 `Pair<T>` 的例項（回憶一下第五章的 [“方法語法”][methods] 部分，`Self` 是一個 `impl` 塊型別的類型別名（type alias），在這裡是 `Pair<T>`）。不過在下一個 `impl` 塊中，只有那些為 `T` 型別實現了 `PartialOrd` trait（來允許比較） **和** `Display` trait（來啟用列印）的 `Pair<T>` 才會實現 `cmp_display` 方法：
 
+<Listing number="10-15" file-name="src/lib.rs" caption="根據 trait 約束在泛型上有條件的實現方法">
+
 ```rust,noplayground
 {{#rustdoc_include ../listings/ch10-generic-types-traits-and-lifetimes/listing-10-15/src/lib.rs}}
 ```
 
-<span class="caption">示例 10-15：根據 trait 約束在泛型上有條件的實現方法</span>
+</Listing>
 
 也可以對任何實現了特定 trait 的型別有條件地實現 trait。對任何滿足特定 trait 約束的型別實現 trait 被稱為 *blanket implementations*，它們被廣泛的用於 Rust 標準庫中。例如，標準庫為任何實現了 `Display` trait 的型別實現了 `ToString` trait。這個 `impl` 塊看起來像這樣：
 

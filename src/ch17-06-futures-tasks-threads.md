@@ -21,17 +21,13 @@ async 模型提供了一組不同的，而且歸根結底是互補的權衡。�
 
 如果你同時既需要並行，又需要併發，那也完全不必在“執行緒”和“async”之間二選一。你可以自由地把它們組合起來，讓每一種都去做自己最擅長的那一部分。比如，示例 17-25 展示的就是一種在現實 Rust 程式碼裡相當常見的組合方式。
 
-<figure class="listing">
-
-<span class="file-name">檔名：src/main.rs</span>
+<Listing number="17-25" caption="線上程中用阻塞程式碼傳送訊息，並在 async 程式碼塊中等待這些訊息" file-name="src/main.rs">
 
 ```rust
 {{#rustdoc_include ../listings/ch17-async-await/listing-17-25/src/main.rs:all}}
 ```
 
-<figcaption>示例 17-25：線上程中用阻塞程式碼傳送訊息，並在 async 程式碼塊中等待這些訊息</figcaption>
-
-</figure>
+</Listing>
 
 我們先建立一個非同步通道，然後啟動一個執行緒，用 `move` 關鍵字把通道傳送端的所有權移入執行緒中。在那個執行緒裡，我們傳送 1 到 10 這些數字，並在每次傳送之間睡眠 1 秒。最後，我們像本章前面一直做的那樣，把一個由 async 程式碼塊構造出來的 future 交給 `trpl::block_on` 去執行。在這個 future 裡，我們等待那些訊息，就像前面那些訊息傳遞示例裡做的一樣。
 

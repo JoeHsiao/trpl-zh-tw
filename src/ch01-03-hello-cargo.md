@@ -33,9 +33,7 @@ $ cd hello_cargo
 
 請自行選用文字編輯器開啟 *Cargo.toml* 檔案。它應該看起來與示例 1-2 中程式碼類似：
 
-<figure class="listing">
-
-<span class="file-name">檔名：Cargo.toml</span>
+<Listing number="1-2" file-name="Cargo.toml" caption="`cargo new` 命令生成的 *Cargo.toml* 的內容">
 
 ```toml
 [package]
@@ -46,9 +44,7 @@ edition = "2024"
 [dependencies]
 ```
 
-<figcaption>示例 1-2：`cargo new` 命令生成的 *Cargo.toml* 的內容</figcaption>
-
-</figure>
+</Listing>
 
 這個檔案使用 [*TOML*][toml]<!-- ignore -->（*Tom's Obvious, Minimal Language*）格式，這是 Cargo 配置檔案所使用的格式。
 

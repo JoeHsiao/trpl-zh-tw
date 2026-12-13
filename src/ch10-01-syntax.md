@@ -10,13 +10,13 @@
 
 回到 `largest` 函式。示例 10-4 展示了兩個都用來尋找切片中最大值的函式。接著，我們會把它們合併成一個使用泛型的函式。
 
-<span class="filename">檔名：src/main.rs</span>
+<Listing number="10-4" file-name="src/main.rs" caption="兩個函式，不同點只是名稱和簽名型別">
 
 ```rust
 {{#rustdoc_include ../listings/ch10-generic-types-traits-and-lifetimes/listing-10-04/src/main.rs:here}}
 ```
 
-<span class="caption">示例 10-4：兩個函式，不同點只是名稱和簽名型別</span>
+</Listing>
 
 `largest_i32` 函式是從示例 10-3 中摘出來的，它用來尋找 slice 中最大的 `i32`。`largest_char` 函式尋找 slice 中最大的 `char`。因為兩者函式體的程式碼是一樣的，我們可以定義一個函式，再引進泛型引數來消除這種重複。
 
@@ -32,13 +32,13 @@ fn largest<T>(list: &[T]) -> &T {
 
 示例 10-5 中的 `largest` 函式在它的簽名中使用了泛型，統一了兩個實現。該示例也展示瞭如何呼叫 `largest` 函式，把 `i32` 值的 slice 或 `char` 值的 slice 傳給它。請注意這些程式碼還不能編譯。
 
-<span class="filename">檔名：src/main.rs</span>
+<Listing number="10-5" file-name="src/main.rs" caption="一個使用泛型引數的 `largest` 函式定義，尚不能編譯">
 
 ```rust,ignore,does_not_compile
 {{#rustdoc_include ../listings/ch10-generic-types-traits-and-lifetimes/listing-10-05/src/main.rs}}
 ```
 
-<span class="caption">示例 10-5：一個使用泛型引數的 `largest` 函式定義，尚不能編譯</span>
+</Listing>
 
 如果現在就編譯這段程式碼，會出現如下錯誤：
 
@@ -52,25 +52,25 @@ fn largest<T>(list: &[T]) -> &T {
 
 我們也可以使用 `<>` 語法來定義結構體，讓一個或多個欄位使用泛型型別引數。示例 10-6 定義了一個 `Point<T>` 結構體，用來儲存任意型別的 `x` 和 `y` 座標值：
 
-<span class="filename">檔名：src/main.rs</span>
+<Listing number="10-6" file-name="src/main.rs" caption="`Point` 結構體存放了兩個 `T` 型別的值 `x` 和 `y`">
 
 ```rust
 {{#rustdoc_include ../listings/ch10-generic-types-traits-and-lifetimes/listing-10-06/src/main.rs}}
 ```
 
-<span class="caption">示例 10-6：`Point` 結構體存放了兩個 `T` 型別的值 `x` 和 `y`</span>
+</Listing>
 
 在結構體定義中使用泛型的語法類似於函式定義中使用泛型。首先，必須在結構體名稱後面的尖括號中宣告泛型引數的名稱。接著在結構體定義中可以指定具體資料型別的位置使用泛型型別。
 
 注意 `Point<T>` 的定義中只使用了一個泛型型別，這個定義表明結構體 `Point<T>` 對於一些型別 `T` 是泛型的，而且欄位 `x` 和 `y` **都是** 相同型別的，無論它具體是何型別。如果嘗試建立一個有不同型別值的 `Point<T>` 的例項，像示例 10-7 中的程式碼就不能編譯：
 
-<span class="filename">檔名：src/main.rs</span>
+<Listing number="10-7" file-name="src/main.rs" caption="欄位 `x` 和 `y` 的型別必須相同，因為它們都有相同的泛型型別 `T`">
 
 ```rust,ignore,does_not_compile
 {{#rustdoc_include ../listings/ch10-generic-types-traits-and-lifetimes/listing-10-07/src/main.rs}}
 ```
 
-<span class="caption">示例 10-7：欄位 `x` 和 `y` 的型別必須相同，因為它們都有相同的泛型型別 `T`</span>
+</Listing>
 
 在這個例子中，當把整型值 `5` 賦值給 `x` 時，就告訴了編譯器這個 `Point<T>` 例項中的泛型 `T` 全是整型。接著指定 `y` 為浮點值 `4.0`，因為 `y` 被定義為與 `x` 相同型別，所以將會得到一個像這樣的型別不匹配錯誤：
 
@@ -80,13 +80,13 @@ fn largest<T>(list: &[T]) -> &T {
 
 如果想要定義一個 `x` 和 `y` 可以有不同型別且仍然是泛型的 `Point` 結構體，我們可以使用多個泛型型別引數。在示例 10-8 中，我們修改 `Point` 的定義為擁有兩個泛型型別 `T` 和 `U`。其中欄位 `x` 是 `T` 型別的，而欄位 `y` 是 `U` 型別的：
 
-<span class="filename">檔名：src/main.rs</span>
+<Listing number="10-8" file-name="src/main.rs" caption="使用兩個泛型的 `Point`，這樣 `x` 和 `y` 可能是不同型別">
 
 ```rust
 {{#rustdoc_include ../listings/ch10-generic-types-traits-and-lifetimes/listing-10-08/src/main.rs}}
 ```
 
-<span class="caption">示例 10-8：使用兩個泛型的 `Point`，這樣 `x` 和 `y` 可能是不同型別</span>
+</Listing>
 
 現在，示例裡的所有這些 `Point` 例項都合法了！你可以在定義中使用任意多個泛型型別引數，但如果超過幾個，程式碼就會變得難以閱讀。如果你發現自己在程式碼裡需要很多泛型型別，那可能意味著這段程式碼應該被重構成更小的部分。
 
@@ -120,13 +120,13 @@ enum Result<T, E> {
 
 我們可以像第五章那樣為結構體和列舉實現方法，並在這些方法定義中使用泛型。示例 10-9 展示了示例 10-6 中定義的 `Point<T>` 結構體，以及在其上實現的一個名為 `x` 的方法。
 
-<span class="filename">檔名：src/main.rs</span>
+<Listing number="10-9" file-name="src/main.rs" caption="在 `Point<T>` 結構體上實現方法 `x`，它返回 `T` 型別的欄位 `x` 的引用">
 
 ```rust
 {{#rustdoc_include ../listings/ch10-generic-types-traits-and-lifetimes/listing-10-09/src/main.rs}}
 ```
 
-<span class="caption">示例 10-9：在 `Point<T>` 結構體上實現方法 `x`，它返回 `T` 型別的欄位 `x` 的引用</span>
+</Listing>
 
 這裡在 `Point<T>` 上定義了一個叫做 `x` 的方法用於返回欄位 `x` 中資料的引用。
 
@@ -134,25 +134,25 @@ enum Result<T, E> {
 
 定義方法時也可以為泛型指定限制（constraint）。例如，可以選擇為 `Point<f32>` 例項實現方法，而不是為泛型 `Point` 例項。示例 10-10 展示了一個沒有在 `impl` 之後（的尖括號）宣告泛型的例子，這裡使用了一個具體型別，`f32`：
 
-<span class="filename">檔名：src/main.rs</span>
+<Listing number="10-10" file-name="src/main.rs" caption="構建一個只用於擁有泛型引數 `T` 的結構體的具體型別的 `impl` 塊">
 
 ```rust
 {{#rustdoc_include ../listings/ch10-generic-types-traits-and-lifetimes/listing-10-10/src/main.rs:here}}
 ```
 
-<span class="caption">示例 10-10：構建一個只用於擁有泛型引數 `T` 的結構體的具體型別的 `impl` 塊</span>
+</Listing>
 
 這段程式碼意味著 `Point<f32>` 型別會有一個方法 `distance_from_origin`，而其他 `T` 不是 `f32` 型別的 `Point<T>` 例項則沒有定義此方法。這個方法計算點例項與座標 (0.0, 0.0) 之間的距離，並使用了只能用於浮點型的數學運算子。
 
 結構體定義中的泛型型別引數並不總是與結構體方法簽名中使用的泛型是同一型別。示例 10-11 中為 `Point` 結構體使用了泛型型別 `X1` 和 `Y1`，為 `mixup` 方法簽名使用了 `X2` 和 `Y2` 來使得示例更加清楚。這個方法用 `self` 的 `Point` 型別的 `x` 值（型別 `X1`）和引數的 `Point` 型別的 `y` 值（型別 `Y2`）來建立一個新 `Point` 型別的例項：
 
-<span class="filename">檔名：src/main.rs</span>
+<Listing number="10-11" file-name="src/main.rs" caption="方法使用了與結構體定義中不同型別的泛型">
 
 ```rust
 {{#rustdoc_include ../listings/ch10-generic-types-traits-and-lifetimes/listing-10-11/src/main.rs}}
 ```
 
-<span class="caption">示例 10-11：方法使用了與結構體定義中不同型別的泛型</span>
+</Listing>
 
 在 `main` 函式中，定義了一個有 `i32` 型別的 `x`（其值為 `5`）和 `f64` 的 `y`（其值為 `10.4`）的 `Point`。`p2` 則是一個有著字串 slice 型別的 `x`（其值為 `"Hello"`）和 `char` 型別的 `y`（其值為`c`）的 `Point`。在 `p1` 上以 `p2` 作為引數呼叫 `mixup` 會返回一個 `p3`，它會有一個 `i32` 型別的 `x`，因為 `x` 來自 `p1`，並擁有一個 `char` 型別的 `y`，因為 `y` 來自 `p2`。`println!` 會打印出 `p3.x = 5, p3.y = c`。
 
@@ -177,7 +177,7 @@ let float = Some(5.0);
 
 編譯器生成的單態化版本的程式碼看起來像這樣（編譯器會使用不同於如下假想的名字）：
 
-<span class="filename">檔名：src/main.rs</span>
+<Listing file-name="src/main.rs">
 
 ```rust
 enum Option_i32 {
@@ -195,5 +195,7 @@ fn main() {
     let float = Option_f64::Some(5.0);
 }
 ```
+
+</Listing>
 
 泛型 `Option<T>` 被編譯器替換為了具體的定義。因為 Rust 會將每種情況下的泛型程式碼編譯為具體型別，使用泛型沒有執行時開銷。當代碼執行時，它的執行效率就跟好像手寫每個具體定義的重複程式碼一樣。這個單態化過程正是 Rust 泛型在執行時極其高效的原因。

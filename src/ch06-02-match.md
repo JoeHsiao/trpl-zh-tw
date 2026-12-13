@@ -10,11 +10,13 @@ Rust 有一個叫做 `match` 的極為強大的控制流運算子，它允許我
 
 因為剛剛提到了硬幣，讓我們用它們來作為一個使用 `match` 的例子！我們可以編寫一個函式來獲取一個未知的美國硬幣，並以一種類似驗鈔機的方式，確定它是何種硬幣並返回它的美分值，如示例 6-3 中所示。
 
+<Listing number="6-3" caption="一個列舉和一個以列舉變體作為模式的 `match` 表示式">
+
 ```rust
 {{#rustdoc_include ../listings/ch06-enums-and-pattern-matching/listing-06-03/src/main.rs:here}}
 ```
 
-<span class="caption">示例 6-3：一個列舉和一個以列舉變體作為模式的 `match` 表示式</span>
+</Listing>
 
 拆開 `value_in_cents` 函式中的 `match` 來看。首先，我們列出 `match` 關鍵字後跟一個表示式，在這個例子中是 `coin` 的值。這看起來非常像 `if` 所使用的條件表示式，不過這裡有一個非常大的區別：對於 `if`，表示式必須返回一個布林值，而這裡它可以是任何型別的。例子中的 `coin` 的型別是示例 6-3 中定義的 `Coin` 列舉。
 
@@ -36,11 +38,13 @@ Rust 有一個叫做 `match` 的極為強大的控制流運算子，它允許我
 
 作為一個例子，讓我們修改列舉的一個變體來存放資料。1999 年到 2008 年間，美國在 25 美分的硬幣的一側為 50 個州的每一個都印刷了不同的設計。其他的硬幣都沒有這種區分州的設計，所以只有這些 25 美分硬幣有特殊的價值。可以將這些資訊加入我們的 `enum`，透過改變 `Quarter` 變體來包含一個 `UsState` 值，示例 6-4 中完成了這些修改：
 
+<Listing number="6-4" caption="`Quarter` 變體也存放了一個 `UsState` 值的 `Coin` 列舉">
+
 ```rust
 {{#rustdoc_include ../listings/ch06-enums-and-pattern-matching/listing-06-04/src/main.rs:here}}
 ```
 
-<span class="caption">示例 6-4：`Quarter` 變體也存放了一個 `UsState` 值的 `Coin` 列舉</span>
+</Listing>
 
 想象一下我們的一個朋友嘗試收集所有 50 個州的 25 美分硬幣。在根據硬幣型別分類零錢的同時，也可以報告出每個 25 美分硬幣所對應的州名稱，這樣如果我們的朋友沒有的話，他可以將其加入收藏。
 
@@ -62,11 +66,13 @@ Rust 有一個叫做 `match` 的極為強大的控制流運算子，它允許我
 
 得益於 `match`，編寫這個函式非常簡單，它將看起來像示例 6-5 中這樣：
 
+<Listing number="6-5" caption="一個在 `Option<i32>` 上使用 `match` 表示式的函式">
+
 ```rust
 {{#rustdoc_include ../listings/ch06-enums-and-pattern-matching/listing-06-05/src/main.rs:here}}
 ```
 
-<span class="caption">示例 6-5：一個在 `Option<i32>` 上使用 `match` 表示式的函式</span>
+</Listing>
 
 讓我們更仔細地檢查 `plus_one` 的第一行操作。當呼叫 `plus_one(five)` 時，`plus_one` 函式體中的 `x` 將會是值 `Some(5)`。接著將其與每個分支比較。
 

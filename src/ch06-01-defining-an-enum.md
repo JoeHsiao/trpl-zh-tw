@@ -38,11 +38,13 @@
 
 使用列舉甚至還有更多優勢。進一步考慮一下我們的 IP 地址型別，目前沒有一個儲存實際 IP 地址**資料**的方法；只知道它是什麼**型別**的。考慮到已經在第五章學習過結構體了，你可能會像示例 6-1 那樣嘗試用結構體來解決這個問題：
 
+<Listing number="6-1" caption="將 IP 地址的資料和 `IpAddrKind` 變體儲存在一個 `struct` 中">
+
 ```rust
 {{#rustdoc_include ../listings/ch06-enums-and-pattern-matching/listing-06-01/src/main.rs:here}}
 ```
 
-<span class="caption">示例 6-1：將 IP 地址的資料和 `IpAddrKind` 變體儲存在一個 `struct` 中</span>
+</Listing>
 
 這裡我們定義了一個有兩個欄位的結構體 `IpAddr`：`IpAddrKind`（之前定義的列舉）型別的 `kind` 欄位和 `String` 型別 `address` 欄位。我們有這個結構體的兩個例項。第一個，`home`，它的 `kind` 的值是 `IpAddrKind::V4` 與之相關聯的地址資料是 `127.0.0.1`。第二個例項，`loopback`，`kind` 的值是 `IpAddrKind` 的另一個變體，`V6`，關聯的地址是 `::1`。我們使用了一個結構體來將 `kind` 和 `address` 打包在一起，現在列舉變體就與值相關聯了。
 
@@ -83,11 +85,13 @@ enum IpAddr {
 
 來看看示例 6-2 中的另一個列舉的例子：它的變體中內嵌了多種多樣的型別：
 
+<Listing number="6-2" caption="一個 `Message` 列舉，其每個變體都儲存了不同數量和型別的值">
+
 ```rust
 {{#rustdoc_include ../listings/ch06-enums-and-pattern-matching/listing-06-02/src/main.rs:here}}
 ```
 
-<span class="caption">示例 6-2：一個 `Message` 列舉，其每個變體都儲存了不同數量和型別的值</span>
+</Listing>
 
 這個列舉有四個含有不同型別的變體：
 

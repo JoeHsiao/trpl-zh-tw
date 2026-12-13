@@ -1,8 +1,10 @@
 ## 高階型別
 
-[ch20-03-advanced-types.md](https://github.com/rust-lang/book/blob/57ff62db22b006e6b319e2e35c9364d932a8b4e5/src/ch20-03-advanced-types.md)
+[ch20-03-advanced-types.md](https://github.com/rust-lang/book/blob/5c23042f85595490ad9f7412c4c6f57fe0b330d5/src/ch20-03-advanced-types.md)
 
 Rust 的型別系統有一些我們曾經提到但尚未討論過的特性。首先我們將從一般意義上討論 newtype 並探討它們作為型別為何有用。接著會轉向類型別名（type aliases），一個類似於 newtype 但有著稍微不同的語義的功能。我們還會討論 `!` 型別和動態大小型別。
+
+<a id="using-the-newtype-pattern-for-type-safety-and-abstraction"></a>
 
 ### 使用 newtype 模式實現型別安全與抽象
 
@@ -13,6 +15,8 @@ newtype 模式還可用於我們到目前為止尚未討論的其他任務，包
 newtype 模式也可以用於抽象掉某個型別的部分實現細節：新的型別可以暴露與其私有內部型別不同的共有 API。
 
 newtype 模式還可以隱藏內部實現。例如，可以提供一個封裝了 `HashMap<i32, String>` 的 `People` 型別，用來儲存人名以及相應的 ID。使用 `People` 的程式碼只需與我們提供的公有 API 互動即可，比如向 `People` 集合增加名字字串的方法；這樣這些程式碼就無需知道在內部我們將一個 `i32` ID 賦予了這個名字了。newtype 模式是一種實現第十八章 [“封裝隱藏了實現細節”][encapsulation-that-hides-implementation-details] 中討論的隱藏實現細節的輕量級封裝方法。
+
+<a id="creating-type-synonyms-with-type-aliases"></a>
 
 ### 型別同義詞與類型別名
 
@@ -36,21 +40,25 @@ Rust 提供了宣告 **類型別名**（*type alias*）的能力，使用 `type`
 Box<dyn Fn() + Send + 'static>
 ```
 
-在函式簽名和型別註解中到處書寫這個冗長的型別既乏味又容易出錯。想象一下有一個專案，到處都是像 Listing 20-25 那樣的程式碼。
+在函式簽名和型別註解中反覆寫這麼長的型別，既乏味又容易出錯。想象一下，如果一個專案裡到處都是示例 20-25 這樣的程式碼，會是什麼樣子。
+
+<Listing number="20-25" caption="在很多地方使用名稱很長的型別">
 
 ```rust
 {{#rustdoc_include ../listings/ch20-advanced-features/listing-20-25/src/main.rs:here}}
 ```
 
-<span class="caption">示例 20-25: 在很多地方使用名稱很長的型別</span>
+</Listing>
 
 類型別名透過減少重複使程式碼更易於管理。在示例 20-26 中，我們為這個冗長的型別引入了名為 `Thunk` 的別名，並可以使用更簡潔的 `Thunk` 來替換所有使用該型別的地方。
+
+<Listing number="20-26" caption="引入類型別名 `Thunk` 來減少重複">
 
 ```rust
 {{#rustdoc_include ../listings/ch20-advanced-features/listing-20-26/src/main.rs:here}}
 ```
 
-<span class="caption">示例 20-26: 引入類型別名 `Thunk` 來減少重複</span>
+</Listing>
 
 這樣閱讀和編寫程式碼都容易多了！為類型別名選擇一個好名字也可以幫助你表達意圖（單詞 *thunk* 表示會在之後被計算的程式碼，所以這是一個存放閉包的合適的名字）。
 
@@ -76,7 +84,7 @@ Box<dyn Fn() + Send + 'static>
 
 ### 從不返回的 never type
 
-Rust 有一個叫做 `!` 的特殊型別。在型別理論術語中被稱為 *empty type*，因為它沒有值。我們更傾向於稱之為 *never type*。這個名字描述了它的作用：在函式從不返回的時候充當返回值。下面是一個示例：
+Rust 有一個特殊的型別 `!`。在型別論中，它被稱為**空型別**（*empty type*），因為它沒有任何值。我們更習慣稱它為 *never type*。這個名字點明瞭它的用途：可以用 `!` 作為永不返回的函式的返回型別。來看一個例子：
 
 ```rust,noplayground
 {{#rustdoc_include ../listings/ch20-advanced-features/no-listing-07-never-type/src/lib.rs:here}}
@@ -86,11 +94,13 @@ Rust 有一個叫做 `!` 的特殊型別。在型別理論術語中被稱為 *em
 
 不過一個不能建立值的型別有什麼用呢？回想一下示例 2-5 中猜數字遊戲的程式碼；我們在示例 20-27 中重現了其中的一小部分：
 
+<Listing number="20-27" caption="一個分支以 `continue` 結尾的 `match` 表示式">
+
 ```rust,ignore
 {{#rustdoc_include ../listings/ch02-guessing-game-tutorial/listing-02-05/src/main.rs:ch19}}
 ```
 
-<span class="caption">示例 20-27: `match` 語句和一個以 `continue` 結束的分支</span>
+</Listing>
 
 當時我們略過了這段程式碼中的一些細節。在第六章 [“`match` 控制流結構”][the-match-control-flow-construct] 部分，我們討論過：`match` 的各個分支必須返回相同的型別。所以下面的程式碼是行不通的：
 
@@ -98,11 +108,11 @@ Rust 有一個叫做 `!` 的特殊型別。在型別理論術語中被稱為 *em
 {{#rustdoc_include ../listings/ch20-advanced-features/no-listing-08-match-arms-different-types/src/main.rs:here}}
 ```
 
-這裡的 `guess` 必須既是整型 **也是** 字串，而 Rust 要求 `guess` 只能是一個型別。那麼 `continue` 返回了什麼呢？為什麼在示例 20-27 中，一個分支返回 `u32`，而另一個分支卻以 `continue` 結束呢？
+這就要求 `guess` 既是整數又是字串，可 Rust 要求它只能有一種型別。那麼，`continue` 呢？為什麼示例 20-27 中的一個分支產生 `u32` 值，另一個分支卻可以用 `continue` 結尾？
 
-正如你可能猜到的，`continue` 的值是 `!`。也就是說，當 Rust 要計算 `guess` 的型別時，它會檢視這兩個分支。前者是 `u32` 值，而後者是 `!` 值。因為 `!` 型別永遠不會有值，Rust 決定 `guess` 的型別是 `u32`。
+你可能已經猜到了，`continue` 表示式的型別是 `!`。為了推斷 `guess` 的型別，Rust 會檢視 `match` 的兩個分支。第一個分支求值得到一個 `u32`，第二個分支的型別是 `!`，永遠不會產生值。因此，Rust 推斷出 `guess` 的型別是 `u32`。
 
-描述這種行為的正式方式是，型別為 `!` 的表示式可以被強制轉換為任意其他型別。之所以允許 `match` 分支以 `continue` 結束是因為 `continue` 並不真正返回值；相反它把控制權交回上層迴圈，所以在 `Err` 的情況，事實上並未對 `guess` 進行賦值。
+更正式地說，型別為 `!` 的表示式可以強制轉換為任意其他型別。這就是為什麼 `match` 的分支可以以 `continue` 結尾。`continue` 會把控制權交還給外層迴圈，因此匹配到 `Err` 時，程式根本不會給 `guess` 賦值。
 
 never type 在 `panic!` 宏中也很有用。還記得 `Option<T>` 上的 `unwrap` 函式嗎？它產生一個值或 panic。這裡是它的定義：
 
@@ -110,15 +120,15 @@ never type 在 `panic!` 宏中也很有用。還記得 `Option<T>` 上的 `unwra
 {{#rustdoc_include ../listings/ch20-advanced-features/no-listing-09-unwrap-definition/src/lib.rs:here}}
 ```
 
-這裡與示例 20-27 中的 `match` 發生了相同的情況：Rust 知道 `val` 是 `T` 型別，`panic!` 是 `!` 型別，所以整個 `match` 表示式的結果是 `T` 型別。這能工作是因為 `panic!` 並不產生一個值；它會終止程式。對於 `None` 的情況，`unwrap` 並不返回一個值，所以這些程式碼是有效的。
+這裡的道理和示例 20-27 一樣。`val` 的型別是 `T`，呼叫 `panic!` 的表示式的型別是 `!`，所以整個 `match` 表示式的型別是 `T`。匹配到 `None` 時，`unwrap` 會觸發 panic，根本不會返回值，因此這個分支也就無須產生一個 `T`。
 
-最後一個有著 `!` 型別的表示式是 `loop`：
+最後，再來看一個型別為 `!` 的表示式。下面這個 `loop` 沒有能跳出迴圈的 `break`：
 
 ```rust,ignore
 {{#rustdoc_include ../listings/ch20-advanced-features/no-listing-10-loop-returns-never/src/main.rs:here}}
 ```
 
-這裡，迴圈永遠也不結束，所以此表示式的值是 `!`。但是如果引入 `break` 這就不為真了，因為迴圈在執行到 `break` 後就會終止。
+這裡的迴圈永遠不會結束，所以這個 `loop` 表示式的型別是 `!`。如果在迴圈中加入 `break`，情況就不同了，因為執行到 `break` 時迴圈就會結束。
 
 ### 動態大小型別和 `Sized` trait
 

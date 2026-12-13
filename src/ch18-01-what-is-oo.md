@@ -22,23 +22,23 @@
 
 我們在第七章討論瞭如何控制封裝：我們可以使用 `pub` 關鍵字來決定程式碼中的哪些模組、型別、函式和方法是公有的，而預設情況下其他所有內容都是私有的。例如，我們可以定義一個 `AveragedCollection` 結構體，其中有一個存有 `Vec<i32>` 的欄位。該結構體還可以有一個欄位儲存向量中值的平均值，從而無需在每次需要時重新計算。換句話說，`AveragedCollection` 會為我們快取已計算的平均值。示例 18-1 給出了 `AveragedCollection` 結構體的定義：
 
-<span class="filename">檔名：src/lib.rs</span>
+<Listing number="18-1" file-name="src/lib.rs" caption="`AveragedCollection` 結構體維護了一個整型列表及其所有元素的平均值。">
 
 ```rust,noplayground
 {{#rustdoc_include ../listings/ch18-oop/listing-18-01/src/lib.rs}}
 ```
 
-<span class="caption">示例 18-1: `AveragedCollection` 結構體維護了一個整型列表及其所有元素的平均值。</span>
+</Listing>
 
 該結構體被標記為 `pub`，這樣其他程式碼就可以使用它，但結構體內的欄位仍保持私有。這在這種情況下很重要，因為我們想確保每當列表中新增或刪除值時，平均值也會更新。我們透過實現結構體上的 `add`、`remove` 和 `average` 方法來做到這一點，如示例 18-2 所示：
 
-<span class="filename">檔名：src/lib.rs</span>
+<Listing number="18-2" file-name="src/lib.rs" caption="在 `AveragedCollection` 結構體上實現了 `add`、`remove` 和 `average` 公有方法">
 
 ```rust,noplayground
 {{#rustdoc_include ../listings/ch18-oop/listing-18-02/src/lib.rs:here}}
 ```
 
-<span class="caption">示例 18-2: 在 `AveragedCollection` 結構體上實現了 `add`、`remove` 和 `average` 公有方法</span>
+</Listing>
 
 公有方法 `add`、`remove` 和 `average` 是訪問或修改 `AveragedCollection` 例項中資料的唯一途徑。當使用 `add` 方法把一個元素加入到 `list` 或者使用 `remove` 方法來刪除時，這些方法的實現同時會呼叫私有的 `update_average` 方法來更新 `average` 欄位。
 

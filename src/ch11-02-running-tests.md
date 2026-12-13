@@ -28,13 +28,13 @@ $ cargo test -- --test-threads=1
 
 例如，示例 11-10 有一個無意義的函式，它打印出其引數的值並接著返回 10。接著還有一個會透過的測試和一個會失敗的測試：
 
-<span class="filename">檔名：src/lib.rs</span>
+<Listing number="11-10" file-name="src/lib.rs" caption="一個呼叫了 `println!` 的函式的測試">
 
 ```rust,panics,noplayground
 {{#rustdoc_include ../listings/ch11-writing-automated-tests/listing-11-10/src/lib.rs}}
 ```
 
-<span class="caption">示例 11-10：一個呼叫了 `println!` 的函式的測試</span>
+</Listing>
 
 執行 `cargo test` 將會看到這些測試的輸出：
 
@@ -62,13 +62,13 @@ $ cargo test -- --show-output
 
 為了展示如何執行部分測試，示例 11-11 為 `add_two` 函式建立了三個測試，我們可以選擇具體執行哪一個：
 
-<span class="filename">檔名：src/lib.rs</span>
+<Listing number="11-11" file-name="src/lib.rs" caption="不同名稱的三個測試">
 
 ```rust,noplayground
 {{#rustdoc_include ../listings/ch11-writing-automated-tests/listing-11-11/src/lib.rs}}
 ```
 
-<span class="caption">示例 11-11：不同名稱的三個測試</span>
+</Listing>
 
 如果沒有傳遞任何引數就執行測試，如你所見，所有測試都會並行執行：
 

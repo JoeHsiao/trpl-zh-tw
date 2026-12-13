@@ -35,19 +35,19 @@
 
 首先，我們將解析引數的功能提取到一個 `main` 將會呼叫的函式中，為將命令列解析邏輯移動到 *src/lib.rs* 中做準備。示例 12-5 中展示了新 `main` 函式的開頭，它呼叫了新函式 `parse_config`。目前它仍將定義在 *src/main.rs* 中：
 
-<span class="filename">檔名：src/main.rs</span>
+<Listing number="12-5" file-name="src/main.rs" caption="從 `main` 中提取出 `parse_config` 函式">
 
 ```rust,ignore
 {{#rustdoc_include ../listings/ch12-an-io-project/listing-12-05/src/main.rs:here}}
 ```
 
-<span class="caption">示例 12-5：從 `main` 中提取出 `parse_config` 函式</span>
+</Listing>
 
 我們仍然將命令列引數收集進一個 vector，不過不同於在 `main` 函式中將索引 1 的引數值賦值給變數 `query` 和將索引 2 的值賦值給變數 `file_path`，我們將整個 vector 傳遞給 `parse_config` 函式。接著 `parse_config` 函式將包含決定哪個引數該放入哪個變數的邏輯，並將這些值返回到 `main`。我們仍然在 `main` 中建立變數 `query` 和 `file_path`，不過 `main` 不再負責處理命令列引數與變數如何對應。
 
 這對重構我們這小程式可能有點大材小用，不過我們將採用小的、增量的步驟進行重構。在做出這些改變之後，再次執行程式並驗證引數解析是否仍然正常。經常驗證你的進展是一個好習慣，這樣在遇到問題時能幫助你定位問題的成因。
 
-### 組合配置值
+#### 組合配置值
 
 我們可以採取另一個小的步驟來進一步改善 `parse_config` 函式。現在函式返回一個元組，不過立刻又將元組拆成了獨立的部分。這是一個我們可能沒有進行正確抽象的訊號。
 
@@ -55,39 +55,39 @@
 
 示例 12-6 展示了 `parse_config` 函式的改進。
 
-<span class="filename">檔名：src/main.rs</span>
+<Listing number="12-6" file-name="src/main.rs" caption="重構 `parse_config` 返回一個 `Config` 結構體例項">
 
 ```rust,should_panic,noplayground
 {{#rustdoc_include ../listings/ch12-an-io-project/listing-12-06/src/main.rs:here}}
 ```
 
-<span class="caption">示例 12-6：重構 `parse_config` 返回一個 `Config` 結構體例項</span>
+</Listing>
 
 我們添加了一個名為 `Config` 的結構體，其中包含 `query` 和 `file_path` 欄位。`parse_config` 的簽名表明它現在返回一個 `Config` 值。在之前的 `parse_config` 函式體中，我們返回了引用 `args` 中 `String` 值的字串 slice，現在我們定義 `Config` 來包含擁有所有權的 `String` 值。`main` 中的 `args` 變數是引數值的所有者並只允許 `parse_config` 函數借用它們，這意味著如果 `Config` 嘗試獲取 `args` 中值的所有權將違反 Rust 的借用規則。
 
 還有許多不同的方式可以處理 `String` 的資料，而最簡單但有些不太高效的方式是呼叫這些值的 `clone` 方法。這會生成 `Config` 例項可以擁有的資料的完整複製，不過會比儲存字串資料的引用消耗更多的時間和記憶體。不過複製資料使得程式碼顯得更加直白因為無需管理引用的生命週期，所以在這種情況下犧牲一小部分效能來換取簡潔性的取捨是值得的。
 
-> #### 使用 `clone` 的權衡取捨
+> ### 使用 `clone` 的權衡取捨
 >
-> 由於其執行時消耗，許多 Rustacean 之間有一個趨勢是傾向於避免使用 `clone` 來解決所有權問題。在關於迭代器的第十三章中，我們將會學習如何更有效率的處理這種情況，不過現在，複製一些字串來取得進展是沒有問題的，因為只會進行一次這樣的複製，而且檔案路徑和要搜尋的字串都比較短。在第一輪編寫時擁有一個可以工作但有點低效的程式要比嘗試過度最佳化程式碼更好一些。隨著你對 Rust 更加熟練，將能更輕鬆的直奔合適的方法，不過現在呼叫 `clone` 是完全可以接受的。
+> 由於 `clone` 會帶來執行時開銷，許多 Rustacean 會盡量避免用它來解決所有權問題。[第十三章][ch13]介紹迭代器時，我們會學到更高效的處理方式。不過，這裡只需要複製一次，而且檔案路徑和要搜尋的字串都很短，所以不妨先把它們克隆一份，繼續往下做。寫第一版時，先讓程式跑起來比過早最佳化更重要。等你對 Rust 更熟悉了，自然就更容易想到合適的寫法。現在用 `clone` 完全沒問題。
 
 我們更新 `main` 將 `parse_config` 返回的 `Config` 例項放入變數 `config` 中，並將之前分別使用 `query` 和 `file_path` 變數的程式碼更新為現在的使用 `Config` 結構體的欄位的程式碼。
 
 現在程式碼更明確的表現了我們的意圖，`query` 和 `file_path` 是相關聯的並且它們的目的是配置程式如何工作。任何使用這些值的程式碼就知道在 `config` 例項中對應目的的欄位名中尋找它們。
 
-### 建立 `Config` 的建構函式
+#### 建立 `Config` 的建構函式
 
 目前為止，我們將負責解析命令列引數的邏輯從 `main` 提取到了 `parse_config` 函式中，這有助於我們看清值 `query` 和 `file_path` 是相互關聯的並應該在程式碼中表現這種關係。接著我們增加了 `Config` 結構體來描述 `query` 和 `file_path` 的相關性，並能夠從 `parse_config` 函式中將這些值的名稱作為結構體欄位名稱返回。
 
 所以現在 `parse_config` 函式的目的是建立一個 `Config` 例項，我們可以將 `parse_config` 從一個普通函式變為一個叫做 `new` 的與結構體關聯的函式。做出這個改變使得程式碼更符合習慣：可以像標準庫中的 `String` 呼叫 `String::new` 來建立一個該型別的例項那樣，將 `parse_config` 變為一個與 `Config` 關聯的 `new` 函式。示例 12-7 展示了需要做出的修改：
 
-<span class="filename">檔名：src/main.rs</span>
+<Listing number="12-7" file-name="src/main.rs" caption="將 `parse_config` 變為 `Config::new`">
 
 ```rust,should_panic,noplayground
 {{#rustdoc_include ../listings/ch12-an-io-project/listing-12-07/src/main.rs:here}}
 ```
 
-<span class="caption">示例 12-7：將 `parse_config` 變為 `Config::new`</span>
+</Listing>
 
 這裡將 `main` 中呼叫 `parse_config` 的地方更新為呼叫 `Config::new`。我們將 `parse_config` 的名字改為 `new` 並將其移動到 `impl` 塊中，這使得 `new` 函式與 `Config` 相關聯。再次嘗試編譯並確保它可以工作。
 
@@ -105,13 +105,13 @@
 
 在示例 12-8 中，在 `new` 函式中增加了一個檢查在訪問索引 `1` 和 `2` 之前檢查 slice 是否足夠長。如果 slice 不夠長，程式會列印一個更好的錯誤資訊並 panic：
 
-<span class="filename">檔名：src/main.rs</span>
+<Listing number="12-8" file-name="src/main.rs" caption="增加一個引數數量檢查">
 
 ```rust,ignore
 {{#rustdoc_include ../listings/ch12-an-io-project/listing-12-08/src/main.rs:here}}
 ```
 
-<span class="caption">示例 12-8：增加一個引數數量檢查</span>
+</Listing>
 
 這類似於[示例 9-13 中的 `Guess::new` 函式][ch9-custom-types]，那裡如果 `value` 引數超出了有效值的範圍就呼叫 `panic!`。不同於檢查值的範圍，這裡檢查 `args` 的長度至少是 `3`，而函式的剩餘部分則可以在假設這個條件成立的基礎上執行。如果 `args` 少於 3 個項，則這個條件將為真，並呼叫 `panic!` 立即終止程式。
 
@@ -131,13 +131,13 @@
 
 示例 12-9 展示了為了返回 `Result` 在 `Config::build` 的返回值和函式體中所需的改變。注意這還不能編譯，直到下一個示例更新了 `main` 之後。
 
-<span class="filename">檔名：src/main.rs</span>
+<Listing number="12-9" file-name="src/main.rs" caption="從 `Config::build` 中返回 `Result`">
 
 ```rust,ignore,does_not_compile
 {{#rustdoc_include ../listings/ch12-an-io-project/listing-12-09/src/main.rs:here}}
 ```
 
-<span class="caption">示例 12-9：從 `Config::build` 中返回 `Result`</span>
+</Listing>
 
 現在 `build` 函式返回一個 `Result`，在成功時帶有一個 `Config` 例項而在出現錯誤時總是一個有著 `'static` 生命週期的字串字面值。
 
@@ -151,13 +151,13 @@
 
 為了處理錯誤情況並列印一個對使用者友好的資訊，我們需要像示例 12-10 那樣更新 `main` 函式來處理現在 `Config::build` 返回的 `Result`。另外還需要手動實現原先由 `panic!` 負責的工作，即以非零錯誤碼退出命令列工具的工作。非零的退出狀態是一個慣例訊號，用來告訴呼叫程式的程序：該程式以錯誤狀態退出了。
 
-<span class="filename">檔名：src/main.rs</span>
+<Listing number="12-10" file-name="src/main.rs" caption="如果新建 `Config` 失敗則使用錯誤碼退出">
 
 ```rust,ignore
 {{#rustdoc_include ../listings/ch12-an-io-project/listing-12-10/src/main.rs:here}}
 ```
 
-<span class="caption">示例 12-10：如果新建 `Config` 失敗則使用錯誤碼退出</span>
+</Listing>
 
 在上面的示例中，使用了一個之前沒有詳細說明的方法：`unwrap_or_else`，它定義於標準庫的 `Result<T, E>` 上。使用 `unwrap_or_else` 可以進行一些自定義的非 `panic!` 的錯誤處理。當 `Result` 是 `Ok` 時，這個方法的行為類似於 `unwrap`：它返回 `Ok` 內部封裝的值。然而，當其值是 `Err` 時，該方法會呼叫一個**閉包**（*closure*），也就是一個我們定義的作為引數傳遞給 `unwrap_or_else` 的匿名函式。[第十三章][ch13]會更詳細地介紹閉包。現在你需要理解的是 `unwrap_or_else` 會將 `Err` 的內部值，也就是示例 12-9 中增加的 `not enough arguments` 靜態字串的情況，傳遞給閉包中位於兩道豎線間的引數 `err`。閉包中的程式碼在其執行時可以使用這個 `err` 值。
 
@@ -177,13 +177,13 @@
 
 示例 12-11 展示了提取出來的 `run` 函式。目前我們只進行小的增量式的提取函式的改進。我們仍將在 *src/main.rs* 中定義這個函式：
 
-<span class="filename">檔名：src/main.rs</span>
+<Listing number="12-11" file-name="src/main.rs" caption="提取 `run` 函式來包含剩餘的程式邏輯">
 
 ```rust,ignore
 {{#rustdoc_include ../listings/ch12-an-io-project/listing-12-11/src/main.rs:here}}
 ```
 
-<span class="caption">示例 12-11：提取 `run` 函式來包含剩餘的程式邏輯</span>
+</Listing>
 
 現在 `run` 函式包含了 `main` 中從讀取檔案開始的剩餘的所有邏輯。`run` 函式獲取一個 `Config` 例項作為引數。
 
@@ -193,13 +193,13 @@
 
 透過將剩餘的邏輯分離進 `run` 函式中，就可以像示例 12-9 中的 `Config::build` 那樣改進錯誤處理。不再透過 `expect` 允許程式 panic，`run` 函式將會在出錯時返回一個 `Result<T, E>`。這讓我們進一步以一種對使用者友好的方式將處理錯誤的邏輯統一到 `main` 中。示例 12-12 展示了 `run` 簽名和函式體中的改變：
 
-<span class="filename">檔名：src/main.rs</span>
+<Listing number="12-12" file-name="src/main.rs" caption="修改 `run` 函式返回 `Result`">
 
 ```rust,ignore
 {{#rustdoc_include ../listings/ch12-an-io-project/listing-12-12/src/main.rs:here}}
 ```
 
-<span class="caption">示例 12-12：修改 `run` 函式返回 `Result`</span>
+</Listing>
 
 這裡我們做出了三個明顯的修改。首先，將 `run` 函式的返回型別變為 `Result<(), Box<dyn Error>>`。之前這個函式返回 unit 型別 `()`，現在它仍然保持作為 `Ok` 時的返回值。
 
@@ -239,25 +239,25 @@ Rust 提示我們的程式碼忽略了 `Result` 值，它可能表明這裡存�
 
 首先，在示例 12-13 中我們定義了 `search` 函式簽名，並使用 `unimplemented!` 宏作為函式主體。我們將在實現函式細節時更詳細地解釋函式簽名。
 
-<span class="filename">檔名：src/lib.rs</span>
+<Listing number="12-13" file-name="src/lib.rs" caption="在 *src/lib.rs* 中定義 `search` 函式">
 
 ```rust,ignore,does_not_compile
 {{#rustdoc_include ../listings/ch12-an-io-project/listing-12-13/src/lib.rs}}
 ```
 
-<span class="caption">示例 12-13：在 *src/lib.rs* 中定義 `search` 函式</span>
+</Listing>
 
 我們在函式定義中使用 `pub` 關鍵字來指定 `search` 函式作為我們庫的公共 API 之一。現在我們可以測試或者在二進位制 crate 中使用這個庫 crate 了！
 
 現在需要在 *src/main.rs* 中將定義在 *src/lib.rs* 的程式碼引入二進位制 crate 的作用域中並呼叫，如示例 12-14 所示：
 
-<span class="filename">檔名：src/main.rs</span>
+<Listing number="12-14" file-name="src/main.rs" caption="將 `minigrep` crate 引入 *src/main.rs* 的作用域中">
 
 ```rust,ignore
 {{#rustdoc_include ../listings/ch12-an-io-project/listing-12-14/src/main.rs:here}}
 ```
 
-<span class="caption">示例 12-14：將 `minigrep` crate 引入 *src/main.rs* 的作用域中</span>
+</Listing>
 
 我們新增一行 `use minigrep::search` 來把 `search` 函式從庫 crate 引入到二進位制 crate 作用域中，然後在 `run` 函式中，我們呼叫 `search` 函式替代列印檔案資料，並將 `config.query` 和 `contents` 作為函式輸入引數。然後，`run` 函式使用 `for` 迴圈列印所有匹配 `query` 的行。這也是移除 `main` 函式中 `println!` 顯示 `query` 和 `file_path` 的好時機，這樣我們的程式只會列印搜尋結果（如果沒有錯誤的話）。
 

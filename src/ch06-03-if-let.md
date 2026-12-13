@@ -4,11 +4,13 @@
 
 `if let` 語法讓我們以一種不那麼冗長的方式結合 `if` 和 `let`，來處理只匹配一個模式的值而忽略其他模式的情況。考慮示例 6-6 中的程式，它匹配一個 `config_max` 變數中的 `Option<u8>` 值並只希望當值為 `Some` 變體時執行程式碼：
 
+<Listing number="6-6" caption="`match` 只關心當值為 `Some` 時執行程式碼">
+
 ```rust
 {{#rustdoc_include ../listings/ch06-enums-and-pattern-matching/listing-06-06/src/main.rs:here}}
 ```
 
-<span class="caption">示例 6-6：`match` 只關心當值為 `Some` 時執行程式碼</span>
+</Listing>
 
 如果值是 `Some`，我們希望打印出 `Some` 變體中的值，這個值被繫結到模式中的 `max` 變數裡。對於 `None` 值我們不希望做任何操作。為了滿足 `match` 表示式（窮盡性）的要求，必須在處理完這唯一的變體後加上 `_ => ()`，這樣也要增加很多繁瑣的樣板程式碼。
 
@@ -46,27 +48,23 @@
 
 接著我們可能使用 `if let` 來匹配硬幣的型別，在條件程式碼中引入一個 `state`，如示例 6-7 所示。
 
-<figure class="listing">
+<Listing number="6-7" caption="使用巢狀在 `if let` 中的條件來檢查一個州在 1900 年是否存在">
 
 ```rust
 {{#rustdoc_include ../listings/ch06-enums-and-pattern-matching/listing-06-07/src/main.rs:describe}}
 ```
 
-<figcaption>示例 6-7：使用巢狀在 `if let` 中的條件來檢查一個州在 1900 年是否存在</figcaption>
-
-</figure>
+</Listing>
 
 這樣固然可以完成任務，不過這將工作推進了 `if let` 語句中，如果需要完成的工作更為複雜，則可能難以追蹤頂層分支是如何關聯的。我們也可以利用這個表示式要麼從 `if let` 中生成一個 `state` 要麼提前返回的優勢，如示例 6-8 所示。（使用 `match` 也可以實現類似效果。）
 
-<figure class="listing">
+<Listing number="6-8" caption="使用 `if let` 來產生一個值或提前返回">
 
 ```rust
 {{#rustdoc_include ../listings/ch06-enums-and-pattern-matching/listing-06-08/src/main.rs:describe}}
 ```
 
-<figcaption>示例 6-8：使用 `if let` 來產生一個值或提前返回</figcaption>
-
-</figure>
+</Listing>
 
 不過這樣寫在某種程度上會讓人覺得有些繁瑣！`if let` 的一個分支產生一個值，而另一個分支則直接從函式中返回。
 
@@ -74,15 +72,13 @@
 
 在示例 6-9 中，可以看到當在示例 6-8 中的 `if let` 替換為 `let...else` 時看起來如何。
 
-<figure class="listing">
+<Listing number="6-9" caption="使用 `let...else` 來明確函式的流向">
 
 ```rust
 {{#rustdoc_include ../listings/ch06-enums-and-pattern-matching/listing-06-09/src/main.rs:describe}}
 ```
 
-<figcaption>示例 6-9：使用 `let...else` 來明確函式的流向</figcaption>
-
-</figure>
+</Listing>
 
 注意，這種寫法能讓函式主體沿著“愉快路徑”（“Happy Path”）繼續向下，而不必像 `if let` 那樣讓兩個分支具有明顯不同的控制流。
 

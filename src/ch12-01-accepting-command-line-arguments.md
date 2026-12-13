@@ -24,19 +24,19 @@ $ cargo run -- searchstring example-filename.txt
 
 示例 12-1 中的程式碼允許 `minigrep` 程式讀取任何傳遞給它的命令列引數並將其收集到一個 vector 中。
 
-<span class="filename">檔名：src/main.rs</span>
+<Listing number="12-1" file-name="src/main.rs" caption="將命令列引數收集到一個 vector 中並打印出來">
 
 ```rust
 {{#rustdoc_include ../listings/ch12-an-io-project/listing-12-01/src/main.rs}}
 ```
 
-<span class="caption">示例 12-1：將命令列引數收集到一個 vector 中並打印出來</span>
+</Listing>
 
 首先使用 `use` 語句來將 `std::env` 模組引入作用域以便可以使用它的 `args` 函式。注意 `std::env::args` 函式被巢狀進了兩層模組中。正如[第七章][ch7-idiomatic-use]講到的，當所需函式嵌套了多於一層模組時，通常將父模組引入作用域而不是其自身。這便於我們利用 `std::env` 中的其他函式。這比增加了 `use std::env::args;` 後僅僅使用 `args` 呼叫函式要更明確一些，因為 `args` 容易被錯認成一個定義於當前模組的函式。
 
 > ### `args` 函式和無效的 Unicode
 >
-> 注意 `std::env::args` 在其任何引數包含無效 Unicode 字元時會 panic。如果你需要接受包含無效 Unicode 字元的引數，使用 `std::env::args_os` 代替。這個函式返回 `OsString` 值而不是 `String` 值。這裡出於簡單考慮使用了 `std::env::args`，因為 `OsString` 值每個平臺都不一樣而且比 `String` 值處理起來更為複雜。
+> 如果有任何引數包含無效的 Unicode 資料，遍歷 `std::env::args` 返回的迭代器時就會 panic。如果程式需要接收這樣的引數，可以改用 `std::env::args_os`。這個函式返回的迭代器產生的元素型別是 `OsString`。由於 `OsString` 的表示方式因平臺而異，處理起來比 `String` 更復雜，為簡單起見，這裡我們用 `std::env::args`。
 
 在 `main` 函式的第一行，我們呼叫了 `env::args`，並立即使用 `collect` 來建立了一個包含迭代器所有值的 vector。`collect` 可以被用來建立很多型別的集合，所以這裡顯式註明 `args` 的型別來指定我們需要一個字串 vector。雖然在 Rust 中我們很少會需要註明型別，然而 `collect` 是一個經常需要註明型別的函式，因為 Rust 不能推斷出你想要什麼型別的集合。
 
@@ -56,13 +56,13 @@ $ cargo run -- searchstring example-filename.txt
 
 目前程式可以訪問指定為命令列引數的值。現在需要將這兩個引數的值儲存進變數這樣就可以在程式的餘下部分使用這些值了。讓我們如示例 12-2 這樣做：
 
-<span class="filename">檔名：src/main.rs</span>
+<Listing number="12-2" file-name="src/main.rs" caption="建立變數來存放查詢引數和檔案路徑引數">
 
 ```rust,should_panic,noplayground
 {{#rustdoc_include ../listings/ch12-an-io-project/listing-12-02/src/main.rs}}
 ```
 
-<span class="caption">示例 12-2：建立變數來存放查詢引數和檔案路徑引數</span>
+</Listing>
 
 正如之前打印出 vector 時所看到的，程式的名稱佔據了 vector 的第一個值 `args[0]`，所以我們從索引為 `1` 的引數開始。`minigrep` 獲取的第一個引數是需要搜尋的字串，所以將第一個引數的引用存放在變數 `query` 中。第二個引數將是檔案路徑，所以將第二個引數的引用放入變數 `file_path` 中。
 

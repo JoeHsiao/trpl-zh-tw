@@ -232,6 +232,8 @@ fn main() {
         }
         
         let content = std::fs::read_to_string(&full_path).unwrap_or_else(|_| panic!("讀取檔案失敗：{:?}", full_path));
+        let content = mdbook_trpl::render_listings(&content, mdbook_trpl::Output::Markdown)
+            .unwrap_or_else(|err| panic!("{}: {err}", full_path.display()));
         let content_resolved = resolve_includes(&content, &full_path);
         
         let filename = Path::new(file_path_str).file_name().unwrap().to_string_lossy().into_owned();
@@ -319,11 +321,12 @@ fn main() {
         .args(&[
             temp_merged_path,
             "-f", "markdown-tex_math_dollars",
+            // Upstream maintenance comments can contain "--lib", invalid in XHTML comments.
+            "--strip-comments",
             "-o", output_epub,
             "--toc",
             "--resource-path=src",
             "--split-level=1",
-            "--syntax-highlighting=pygments",
             "--css=epub.css",
             "--metadata", "title=Rust 程式設計語言（簡體中文版）",
             "--metadata", "author=KaiserY & Rust 團隊",
@@ -331,12 +334,14 @@ fn main() {
         ])
         .status();
         
+    let _ = std::fs::remove_file(temp_merged_path);
     match status {
         Ok(s) if s.success() => {
             println!("恭喜！編譯成功，生成檔案：{}", output_epub);
         }
         Ok(s) => {
             eprintln!("編譯失敗：pandoc 退出狀態為 {}", s);
+            std::process::exit(1);
         }
         Err(e) => {
             if e.kind() == std::io::ErrorKind::NotFound {
@@ -344,10 +349,7 @@ fn main() {
             } else {
                 eprintln!("編譯失敗：{}", e);
             }
+            std::process::exit(1);
         }
-    }
-    
-    if Path::new(temp_merged_path).exists() {
-        let _ = std::fs::remove_file(temp_merged_path);
     }
 }

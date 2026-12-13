@@ -4,23 +4,23 @@
 
 現在我們要增加讀取由 `file_path` 命令列引數指定的檔案的功能。首先，需要一個用來測試的示例檔案：我們會用一個擁有多行少量文字且有一些重複單詞的檔案。示例 12-3 是一首艾米莉·狄金森（Emily Dickinson）的詩，它正適合這個工作！在專案根目錄建立一個檔案 *poem.txt*，並輸入詩 "I'm nobody! Who are you?"：
 
-<span class="filename">檔名：poem.txt</span>
+<Listing number="12-3" file-name="poem.txt" caption="艾米莉·狄金森的詩 “I’m nobody! Who are you?”，一個好的測試用例">
 
 ```text
 {{#include ../listings/ch12-an-io-project/listing-12-03/poem.txt}}
 ```
 
-<span class="caption">示例 12-3：艾米莉·狄金森的詩 “I’m nobody! Who are you?”，一個好的測試用例</span>
+</Listing>
 
 有了文字之後，編輯 *src/main.rs* 並新增讀取檔案的程式碼，如示例 12-4 所示：
 
-<span class="filename">檔名：src/main.rs</span>
+<Listing number="12-4" file-name="src/main.rs" caption="讀取第二個引數所指定的檔案內容">
 
 ```rust,should_panic,noplayground
 {{#rustdoc_include ../listings/ch12-an-io-project/listing-12-04/src/main.rs:here}}
 ```
 
-<span class="caption">示例 12-4：讀取第二個引數所指定的檔案內容</span>
+</Listing>
 
 首先，我們增加了一個 `use` 語句來引入標準庫中的相關部分：我們需要 `std::fs` 來處理檔案。
 
