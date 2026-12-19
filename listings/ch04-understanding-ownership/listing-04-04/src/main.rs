@@ -5,7 +5,7 @@ fn main() {
 
     let s3 = takes_and_gives_back(s2); // s2 被傳入 takes_and_gives_back, 
                                        // 它的返回值又傳遞給 s3
-} // 此處，s3 移出作用域並被丟棄。s2 被 move，所以無事發生
+} // 此處，s3 移出作用域並被丟棄。s2 的所有權已移交給 s3，無需再次丟棄
   // s1 移出作用域並被丟棄
 
 fn gives_ownership() -> String {       // gives_ownership 將會把返回值傳入
